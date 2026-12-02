@@ -514,10 +514,10 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .ideario h2 { margin-bottom: 0.6rem; font-size: var(--t-3); font-weight: 700; }
 .ideario p { max-width: 62ch; }
 
-.personas { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-.persona { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; align-items: start; }
+.personas { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.persona { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; align-items: center; }
 .avatar {
-  width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover;
+  width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover;
   display: grid; place-items: center;
   background: var(--superficie-2); border: 3px solid var(--celeste);
   font: 700 1.5rem/1 var(--fuente-titulos);

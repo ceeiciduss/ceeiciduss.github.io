@@ -521,9 +521,11 @@ function iniciales(nombre) {
 }
 
 function itemPersona(p, nivel) {
-  const foto = enlaceSeguro(p.foto);
-  const avatar = foto && /^https?:/.test(foto)
-    ? el('img', { clase: 'avatar', src: foto, alt: '', loading: 'lazy', width: '80', height: '80' })
+  // Una imagen de esta web (img/directiva/nombre.webp) o un enlace público a una foto
+  const propia = String(p.foto ?? '').trim();
+  const foto = /^img\/[a-z0-9/-]+\.(webp|jpg|png)$/.test(propia) ? propia : enlaceSeguro(propia);
+  const avatar = /^(https?:|img\/)/.test(foto)
+    ? el('img', { clase: 'avatar', src: foto, alt: '', loading: 'lazy', width: '96', height: '96' })
     : el('span', { clase: 'avatar', 'aria-hidden': 'true', texto: iniciales(p.nombre || p.cargo) });
   return el('li', { clase: 'persona' },
     avatar,

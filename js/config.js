@@ -1,0 +1,24 @@
+// ÚNICO archivo que se edita para conectar la página con el CEE.
+// La página no guarda claves: todo lo de aquí es público.
+
+export const CONFIG = {
+  // URL CSV de cada pestaña de la planilla del CEE.
+  // En Google Sheets: Archivo > Compartir > Publicar en la web > elegir la pestaña > "Valores separados por comas (.csv)" > Publicar.
+  // Si una queda vacía, esa sección usa el archivo de docs/contenido/ con el mismo nombre.
+  planilla: {
+    eventos: '',
+    avisos: '',
+    convenios: '',
+    directiva: '',
+    propuestas: '',
+    faq: '',
+    actividades: '',
+    recursos: '',
+  },
+  instagram: 'https://www.instagram.com/ceeiciduss/',
+  buzon: '', // enlace al Google Forms de sugerencias del CEE (por ejemplo https://forms.gle/...)
+  correo: 'listaceeicid@gmail.com', // correo de contacto del CEE (se muestra en el pie y en Tutorías); vacío = no se muestra
+  // URL de la aplicación web del Apps Script de tutorías (termina en /exec). Pasos: CEEICID/Tutorias - activar.md.
+  // Vacío = no se muestra el formulario (no se piden datos que no llegarían a nadie), solo cómo escribirle al CEE.
+  tutorias: '',
+};

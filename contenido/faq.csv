@@ -1,0 +1,6 @@
+tipo,orden,tema,titulo,texto,enlace,texto_enlace
+Pregunta,1,Toma de ramos,¿Qué ramos puedo tomar el próximo semestre?,Marca en la malla interactiva lo que ya aprobaste: te muestra qué ramos puedes tomar y qué requisito te falta para los demás. Confirma siempre con la carrera antes de inscribir.,#malla,Abrir la malla
+Pregunta,2,Notas,¿Cuánto necesito para aprobar un ramo?,"Escribe tus notas y sus ponderaciones en la calculadora y te dice qué necesitas en lo que falta. Revisa en el programa de tu ramo si el promedio se aproxima.",#calculadora,Calcular mi nota
+Pregunta,3,Notas,¿Qué nota es mi puntaje?,Depende del puntaje máximo y de la exigencia de la prueba. Con esos dos datos la escala te muestra la nota de cada puntaje.,#escala-de-notas,Ver la escala de notas
+Pregunta,4,El CEE,¿Cómo le hablo al CEE?,"Por Instagram, por correo o en persona con alguien de la directiva.",#buzon,Ver cómo contactarnos
+Pregunta,5,El CEE,¿Qué va a hacer el CEE en 2026-2027?,"Nuestro plan de trabajo tiene 19 propuestas en cuatro áreas.",#propuestas,Ver las propuestas

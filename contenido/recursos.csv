@@ -1,0 +1,5 @@
+categoria,orden,titulo,texto,enlace,texto_enlace
+Estudios,1,Malla interactiva,Requisitos de cada ramo de la malla 2024 y de la antigua.,#malla,Abrir la malla
+Estudios,2,Calculadora de notas,Cuánto necesitas en lo que te falta para aprobar.,#calculadora,Calcular mi nota
+Estudios,3,Tutorías,¿Te cuesta un ramo? El CEE te ayuda a buscar un tutor.,#tutorias,Pedir un tutor
+Universidad,1,Universidad San Sebastián,El sitio oficial de la universidad.,https://www.uss.cl/,Ir a uss.cl

@@ -8,6 +8,7 @@ import { CONFIG } from './config.js';
 import { csvAObjetos } from './csv.js';
 import { leerFecha, hoy, esSi, leerNumero, enlaceSeguro } from './formato.js';
 import { el, iniciarPagina } from './comun.js';
+import { pintarInstagram } from './instagram.js';
 
 const HOY = hoy();
 const fDia = new Intl.DateTimeFormat('es-CL', { day: 'numeric' });
@@ -635,6 +636,7 @@ function pintarBuzon() {
 
 iniciarPagina();
 pintarBuzon();
+pintarInstagram();
 for (const nombre of Object.keys(PESTANAS)) {
   if (enEstaPagina(nombre).length) iniciar(nombre);
 }

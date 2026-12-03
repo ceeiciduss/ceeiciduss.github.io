@@ -14,6 +14,7 @@ export const CONFIG = {
     faq: '',
     actividades: '',
     recursos: '',
+    material: '',
   },
   instagram: 'https://www.instagram.com/ceeiciduss/',
   buzon: '', // enlace al Google Forms de sugerencias del CEE (por ejemplo https://forms.gle/...)

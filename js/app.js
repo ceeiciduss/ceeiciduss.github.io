@@ -56,6 +56,7 @@ const PESTANAS = {
     pintar: pintarFaq,
   },
   actividades: { contenedores: { 'lista-actividades': 'No se pudieron cargar las actividades' }, pintar: pintarActividades },
+  material: { contenedores: { 'lista-material': 'No se pudo cargar el material' }, pintar: pintarMaterial },
   recursos: { contenedores: { 'lista-recursos': 'No se pudo cargar la información útil' }, pintar: pintarRecursos },
 };
 
@@ -436,6 +437,74 @@ function pintarRecursos(filas) {
   // Si se entró con un tema en la dirección (informacion.html#tema-estudios), ir a él ahora que ya existe.
   const pedido = decodeURIComponent(location.hash.slice(1));
   if (pedido) document.getElementById(pedido)?.scrollIntoView();
+}
+
+// ---------- material de estudio: un bloque plegable por ramo, con buscador y filtro por tipo ----------
+
+const TIPOS_MATERIAL = ['Pruebas', 'Guías', 'Clases'];
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function itemMaterial(m) {
+  const detalle = [m.fechaD ? fLarga.format(m.fechaD) : '', m.detalle].filter(Boolean).join(', ');
+  return el('li', {}, el('a', { clase: 'archivo', href: m.url, target: '_blank', rel: 'noopener' },
+    el('span', { clase: 'archivo-titulo', texto: m.titulo }),
+    detalle ? el('span', { clase: 'archivo-detalle', texto: detalle }) : null,
+    m.conPauta ? el('span', { clase: 'etiqueta', texto: 'Con pauta' }) : null));
+}
+
+function pintarMaterial(filas) {
+  const contenedor = document.getElementById('lista-material');
+  const buscador = document.getElementById('buscador-material');
+  const entrada = document.getElementById('buscar-material');
+  const cuenta = document.getElementById('cuenta-material');
+  const botones = [...buscador.querySelectorAll('[data-tipo]')];
+  const alfabetico = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
+  const material = filas
+    .map((f) => ({ ...f, fechaD: leerFecha(f.fecha), url: enlaceSeguro(f.enlace), conPauta: esSi(f.pauta) }))
+    .filter((m) => m.ramo && m.titulo && TIPOS_MATERIAL.includes(m.tipo) && /^https:/.test(m.url))
+    .map((m) => ({ ...m, palabras: sinTildes(`${m.ramo} ${m.tipo} ${m.titulo} ${m.detalle} ${m.fechaD ? m.fechaD.getFullYear() : ''}`) }))
+    .sort((a, b) => alfabetico(a.ramo, b.ramo) || alfabetico(a.titulo, b.titulo) || (b.fechaD || 0) - (a.fechaD || 0) || alfabetico(a.detalle, b.detalle));
+  if (!material.length) return mensajeVacio(contenedor, 'Estamos juntando el material. Si tienes algo para compartir, escríbenos.', 'p');
+
+  let tipo = '';
+  const dibujar = () => {
+    const buscadas = sinTildes(entrada.value).split(/[^a-z0-9]+/).filter(Boolean);
+    const visibles = material.filter((m) => {
+      if (tipo && m.tipo !== tipo) return false;
+      const partes = m.palabras.split(/[^a-z0-9]+/);
+      // Un número corto va completo: «solemne 1» no es «2016»
+      return buscadas.every((x) => (/^\d{1,2}$/.test(x) ? partes.includes(x) : m.palabras.includes(x)));
+    });
+    const ramos = [...new Set(visibles.map((m) => m.ramo))];
+    cuenta.textContent = `${plural(visibles.length, 'archivo', 'archivos')} en ${plural(ramos.length, 'ramo', 'ramos')}`;
+    if (!visibles.length) return mensajeVacio(contenedor, 'No hay material con esa búsqueda. Intenta con el nombre del ramo.', 'p');
+    vaciar(contenedor);
+    for (const ramo of ramos) {
+      const suyos = visibles.filter((m) => m.ramo === ramo);
+      const tipos = TIPOS_MATERIAL.filter((t) => suyos.some((m) => m.tipo === t));
+      // Al buscar, los ramos encontrados se ven abiertos
+      contenedor.append(el('details', { clase: 'ramo-material', id: `ramo-${aAncla(ramo)}`, open: buscadas.length > 0 },
+        el('summary', {},
+          el('span', { clase: 'ramo-material-nombre', texto: ramo }),
+          el('span', { clase: 'ramo-material-cuenta', texto: tipos.map((t) => `${suyos.filter((m) => m.tipo === t).length} ${t.toLowerCase()}`).join(', ') })),
+        ...tipos.map((t) => el('section', { clase: 'ramo-material-tipo' },
+          el('h2', { texto: t }),
+          el('ul', { clase: 'archivos' }, ...suyos.filter((m) => m.tipo === t).map(itemMaterial))))));
+    }
+  };
+  buscador.hidden = false;
+  entrada.oninput = dibujar;
+  for (const boton of botones) {
+    boton.onclick = () => {
+      tipo = boton.dataset.tipo;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+      dibujar();
+    };
+  }
+  dibujar();
+  // material.html#ramo-algebra abre ese ramo
+  const pedido = document.getElementById(decodeURIComponent(location.hash.slice(1)) || 'sin-ramo');
+  if (pedido?.tagName === 'DETAILS') { pedido.open = true; pedido.scrollIntoView(); }
 }
 
 // ---------- pestaña faq: pasos (toma de ramos) y preguntas frecuentes ----------

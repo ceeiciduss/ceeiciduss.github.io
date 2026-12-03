@@ -59,7 +59,7 @@ export function leerNota(texto) {
  */
 export const PAGINAS = [
   'index',
-  'malla', 'toma-de-ramos', 'calculadora', 'escala-de-notas', 'tutorias',
+  'malla', 'toma-de-ramos', 'calculadora', 'escala-de-notas', 'material', 'tutorias',
   'calendario', 'convenios', 'informacion', 'preguntas-frecuentes',
   'propuestas', 'actividades', 'directiva', 'buzon',
 ];

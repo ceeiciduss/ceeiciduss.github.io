@@ -504,6 +504,29 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .pregunta-respuesta { padding: 0 0 1.25rem; max-width: 62ch; display: grid; gap: 0.5rem; }
 .pregunta-respuesta .enlace-fuerte { margin-top: 0; }
 
+/* ---------- material de estudio ---------- */
+
+.campo-buscar { max-width: 30rem; margin-top: 1.5rem; }
+.ramos { display: grid; gap: 0.6rem; margin-top: 1rem; }
+.ramo-material { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
+.ramo-material summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.15rem 1rem; padding: 0.9rem 1.25rem; cursor: pointer; list-style: none; }
+.ramo-material summary::-webkit-details-marker { display: none; }
+.ramo-material summary::after { content: '+'; grid-column: 2; grid-row: 1 / span 2; font: 700 1.5rem/1 var(--fuente-titulos); }
+.ramo-material[open] summary::after { content: '−'; }
+.ramo-material-nombre { font: 700 var(--t-2)/1.1 var(--fuente-titulos); }
+.ramo-material-cuenta { grid-column: 1; color: var(--tinta-suave); font-size: var(--t-pequeno); }
+.ramo-material-tipo { padding: 0 1.25rem 1.25rem; }
+.ramo-material-tipo h2 { padding-top: 0.9rem; border-top: 1px solid var(--linea); font-size: 1.1875rem; font-weight: 600; color: var(--tinta-suave); }
+.archivos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.archivo {
+  display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 0.1rem 0.75rem;
+  height: 100%; min-height: 56px; padding: 0.6rem 0.9rem; background: var(--fondo); border: 1px solid var(--linea); border-radius: var(--radio-chico); text-decoration: none;
+}
+.archivo-titulo { font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; overflow-wrap: anywhere; }
+.archivo-detalle { grid-column: 1; color: var(--tinta-suave); font-size: var(--t-pequeno); }
+.archivo .etiqueta { grid-column: 2; grid-row: 1 / span 2; background: var(--superficie-2); }
+.archivo:hover { border-color: var(--boton-fondo); }
+
 /* ---------- directiva ---------- */
 
 .equipo + .equipo { margin-top: 3rem; }

@@ -21,5 +21,5 @@ export const CONFIG = {
   correo: 'listaceeicid@gmail.com', // correo de contacto del CEE (se muestra en el pie y en Tutorías); vacío = no se muestra
   // URL de la aplicación web del Apps Script de tutorías (termina en /exec). Pasos: CEEICID/Tutorias - activar.md.
   // Vacío = no se muestra el formulario (no se piden datos que no llegarían a nadie), solo cómo escribirle al CEE.
-  tutorias: '',
+  tutorias: 'https://script.google.com/macros/s/AKfycbwZS66-psGUTX8XIZ1JJHNmQejN_NSwRZrMNwmRtLTe4cjSE1axQaNiFqpXLpllVBo/exec',
 };

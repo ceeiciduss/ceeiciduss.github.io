@@ -25,10 +25,15 @@ export function limpiarPosts(datos) {
   if (!Array.isArray(datos?.posts)) return [];
   return datos.posts.filter((p) => deSitio(p?.enlace, ['instagram.com'])).map((p) => {
     const fecha = new Date(String(p.fecha ?? '').replace(/([+-]\d{2})(\d{2})$/, '$1:$2'));
+    const medios = (Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes : [p.imagen])
+      .map((imagen, i) => ({ imagen, video: esFoto(p.videos?.[i]) ? p.videos[i] : '' }))
+      .filter((m) => esFoto(m.imagen));
     return {
       enlace: p.enlace,
       imagen: esFoto(p.imagen) ? p.imagen : '',
-      imagenes: (Array.isArray(p.imagenes) && p.imagenes.length ? p.imagenes : [p.imagen]).filter(esFoto),
+      video: esFoto(p.video) ? p.video : '',
+      imagenes: medios.map((m) => m.imagen),
+      videos: medios.map((m) => m.video),
       texto: String(p.texto ?? '').trim(),
       fecha: Number.isNaN(fecha.getTime()) ? null : fecha,
       tipo: String(p.tipo ?? ''),
@@ -72,10 +77,27 @@ export function separarTitulo(texto) {
   return { titulo: `${primera.slice(0, 70).replace(/[\s,.;:]+\S*$/, '')}…`, cuerpo: texto };
 }
 
+function medioActividad(p, titulo) {
+  if (p.tipo === 'Video') {
+    const ruta = new URL(p.enlace).pathname.match(/^\/(reel|p|tv)\/([\w-]+)\/?$/);
+    const reproductorInstagram = () => el('iframe', { clase: 'actividad-video', title: titulo,
+      src: `https://www.instagram.com/${ruta[1]}/${ruta[2]}/embed/`, loading: 'lazy', allowfullscreen: true,
+      allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture' });
+    if (p.video) {
+      const video = el('video', { clase: 'actividad-video', controls: true, playsinline: true,
+        preload: 'none', poster: p.imagen || null, src: p.video, 'aria-label': titulo });
+      if (ruta) video.addEventListener('error', () => video.replaceWith(reproductorInstagram()), { once: true });
+      return video;
+    }
+    if (ruta) return reproductorInstagram();
+  }
+  return p.imagenes.length ? carrusel(p.imagenes, titulo, p.videos) : el('div', { clase: 'carrusel carrusel-vacio' });
+}
+
 function itemActividad(p) {
   const { titulo, cuerpo } = separarTitulo(p.texto);
   return el('li', { clase: 'actividad' },
-    p.imagenes.length ? carrusel(p.imagenes, titulo) : el('div', { clase: 'carrusel carrusel-vacio' }),
+    medioActividad(p, titulo),
     el('div', { clase: 'actividad-cuerpo' },
       p.fecha ? el('time', { clase: 'ig-fecha', datetime: p.fecha.toISOString(), texto: fFecha.format(p.fecha) }) : null,
       el('h3', { clase: 'actividad-titulo', texto: titulo }),

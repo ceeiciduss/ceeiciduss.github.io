@@ -535,6 +535,7 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .carrusel-pista::-webkit-scrollbar { display: none; }
 .carrusel-pista li { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
 .carrusel-pista img { width: 100%; height: 100%; object-fit: cover; }
+.carrusel-pista .foto-entera { object-fit: contain; }
 .carrusel button, .carrusel-contador { position: absolute; background: rgba(15, 35, 80, 0.78); color: #FFFFFF; border: 0; }
 .carrusel button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; }
 .carrusel button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -5px; }

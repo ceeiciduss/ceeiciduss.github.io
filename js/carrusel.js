@@ -29,6 +29,8 @@ export function carrusel(fotos, titulo) {
   fotos.forEach((src, i) => {
     const img = el('img', { src, alt: fotos.length > 1 ? `Foto ${i + 1} de ${fotos.length}: ${titulo}` : titulo, loading: 'lazy', referrerpolicy: 'no-referrer', width: '640', height: '800' });
     const item = el('li', {}, img);
+    // Una foto horizontal se muestra completa sobre el fondo azul, en vez de recortada
+    img.addEventListener('load', () => { if (img.naturalWidth > img.naturalHeight * 1.05) img.classList.add('foto-entera'); });
     img.addEventListener('error', () => { item.remove(); if (total()) contar(); else caja.classList.add('carrusel-vacio'); });
     pista.append(item);
   });

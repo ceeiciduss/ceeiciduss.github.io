@@ -20,7 +20,12 @@ export const CONFIG = {
   // URL /exec del Apps Script de Instagram (pasos: CEEICID/Instagram - activar.md). Vacío = la sección no aparece.
   instagramPosts: 'https://script.google.com/macros/s/AKfycby9TSRnCpfdkwahH4-zNqLhR1pufl5OwghrgXWOHjiqQKaLsnc8h7bnHre_TvaQv4rE/exec',
   // Publicaciones que no deben salir en Actividades: el código que va en su enlace, instagram.com/p/CODIGO/ (ejemplo: ['DgN7nzVslUM']).
-  instagramOcultar: [],
+  instagramOcultar: [
+    'DbweszeNbwh', 'DbweXm0t6rX', 'DbwdlZoNmnp', 'DbwZ7K1veeY', 'DbwUuNzPtq3', 'DbwjgPBjW0y', // clips de la bienvenida de agosto (queda el álbum y el video final)
+    'Dbq8Fr-D1AI', // anuncio de la bienvenida
+    'DbcEe3eDdA9', 'DbUXBwWjbxz', 'DbRw6GLDbOA', // guías de toma de ramos
+    'DZocUH6tB42', 'DZbCYUjvdqo', // campaña y convenio de junio
+  ],
   buzon: '', // enlace al Google Forms de sugerencias del CEE (por ejemplo https://forms.gle/...)
   correo: 'listaceeicid@gmail.com', // correo de contacto del CEE (se muestra en el pie y en Tutorías); vacío = no se muestra
   // URL de la aplicación web del Apps Script de tutorías (termina en /exec). Pasos: CEEICID/Tutorias - activar.md.

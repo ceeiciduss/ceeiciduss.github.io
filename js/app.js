@@ -269,6 +269,8 @@ function dibujarConvenios() {
     lista.append(el('li', { clase: 'cupon' },
       el('p', { clase: 'cupon-talon', texto: c.categoria || 'Convenio' }),
       el('div', { clase: 'cupon-cuerpo' },
+        /^[a-z0-9-]+\.(?:png|webp)$/.test(c.logo || '')
+          ? el('img', { clase: 'cupon-logo', src: 'img/convenios/' + c.logo, alt: '' }) : null,
         el('p', { clase: 'cupon-beneficio', texto: c.beneficio }),
         el('h2', { clase: 'cupon-nombre', texto: c.nombre }),
         c.condiciones ? el('p', { clase: 'cupon-condiciones', texto: c.condiciones }) : null,

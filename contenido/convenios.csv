@@ -1,1 +1,4 @@
-nombre,categoria,beneficio,condiciones,direccion,enlace,vigente_hasta
+nombre,categoria,beneficio,condiciones,direccion,enlace,vigente_hasta,logo
+Altivo Restobar,Comida,20 % en pizzas y 10 % en hamburguesas,Acumulable con otras promociones.,,,,altivo.png
+Ruta 150 Burger,Comida,10 % en hamburguesas,Acumulable con otras promociones.,,,,ruta-150.png
+Óptica Alemana,Salud,25 % en productos seleccionados y 25 % en exámenes,,,,,optica-alemana.png

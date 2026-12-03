@@ -3,7 +3,7 @@
 
 import { el } from './comun.js';
 
-const CADA = 4500;
+const CADA = 500;
 const reducido = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'); // en las pruebas de Node no existe
 let pausado = false; // el botón de pausa de cualquiera detiene todos
 const avisar = new EventTarget();
@@ -24,7 +24,7 @@ export function carrusel(fotos, titulo) {
     for (const n of [contador, anterior, siguiente]) n.hidden = !varias;
     pausa.hidden = !varias || reducido.matches;
   };
-  const ir = (i) => pista.scrollTo({ left: ((i + total()) % total()) * pista.clientWidth, behavior: reducido.matches ? 'auto' : 'smooth' });
+  const ir = (i, automatico = false) => pista.scrollTo({ left: ((i + total()) % total()) * pista.clientWidth, behavior: automatico || reducido.matches ? 'instant' : 'smooth' });
 
   fotos.forEach((src, i) => {
     const img = el('img', { src, alt: fotos.length > 1 ? `Foto ${i + 1} de ${fotos.length}: ${titulo}` : titulo, loading: 'lazy', referrerpolicy: 'no-referrer', width: '640', height: '800' });
@@ -42,7 +42,7 @@ export function carrusel(fotos, titulo) {
   let reloj = 0;
   const programar = () => {
     clearInterval(reloj);
-    if (aLaVista && !encima && !enManual && !pausado && !reducido.matches) reloj = setInterval(() => { if (!document.hidden && total() > 1) ir(actual() + 1); }, CADA);
+    if (aLaVista && !encima && !enManual && !pausado && !reducido.matches) reloj = setInterval(() => { if (!document.hidden && total() > 1) ir(actual() + 1, true); }, CADA);
   };
   const pintarPausa = () => {
     pausa.textContent = pausado ? '▶' : '❚❚';

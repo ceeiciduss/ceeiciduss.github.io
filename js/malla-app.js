@@ -6,6 +6,7 @@ import {
   MAX_SCT, crearIndice, estado, dependientes, creditos, evaluarAgregar, depurarPlan, marcarHasta, sugerirPlan, columnas,
 } from './malla.js';
 import { el, iniciarPagina } from './comun.js';
+import { descargarMalla } from './malla-descarga.js';
 
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const PREFERENCIAS = 'ceeicid-malla-preferencias';
@@ -354,6 +355,16 @@ function irAPaso(n) {
 }
 
 function iniciarControles() {
+  document.getElementById('descargar-malla').addEventListener('click', async () => {
+    try {
+      await descargarMalla(actual, columnas(actual.ramos), (ramo) => {
+        const clave = estadoVisible(ramo);
+        return { clave, etiqueta: TEXTO_ESTADO[clave] };
+      });
+    } catch {
+      avisar('No se pudo crear la imagen de tu malla. Intenta la descarga de nuevo.');
+    }
+  });
   document.querySelectorAll('[data-ir-paso]').forEach((b) => b.addEventListener('click', () => irAPaso(Number(b.dataset.irPaso))));
 
   document.querySelectorAll('input[name="malla"]').forEach((i) => i.addEventListener('change', () => {

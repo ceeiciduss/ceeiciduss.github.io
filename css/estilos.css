@@ -648,6 +648,10 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 /* ---------- tutorías ---------- */
 
 .tutorias { display: grid; gap: 2.5rem; }
+.rutas-tutoria { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.rutas-tutoria a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; }
+.postulacion-tutor { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
+#pedir-tutor, #postular-tutor { scroll-margin-top: 6rem; }
 @media (min-width: 960px) { .tutorias { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 4rem; align-items: start; } }
 .como-funciona { margin: 1.5rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.6rem; max-width: 44ch; }
 .como-funciona li::marker { font: 700 1.15rem var(--fuente-titulos); }

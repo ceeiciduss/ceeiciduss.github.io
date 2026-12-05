@@ -181,6 +181,18 @@ function iniciar() {
 }
 
 iniciarPagina();
+const postulacion = document.getElementById('postulacion');
+document.getElementById('postulacion-alternativa').hidden = !postulacion.hidden;
+postulacion.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const campos = new FormData(postulacion);
+  const mensaje = [
+    'Hola, soy ' + campos.get('nombre').trim() + ' y quiero postular a tutor.',
+    'Ramos que puedo enseñar: ' + campos.get('ramos').trim(),
+    'Disponibilidad: ' + campos.get('horarios').trim(),
+  ].join('\r\n\r\n');
+  location.href = 'mailto:' + correoCee + '?subject=' + encodeURIComponent('Postulación a tutor') + '&body=' + encodeURIComponent(mensaje);
+});
 if (enlaceSeguro(CONFIG.tutorias)) {
   iniciar();
 } else {

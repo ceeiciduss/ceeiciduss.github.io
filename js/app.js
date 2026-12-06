@@ -65,7 +65,8 @@ const PESTANAS = {
 const enEstaPagina = (nombre) => Object.keys(PESTANAS[nombre].contenedores).map((id) => document.getElementById(id)).filter(Boolean);
 
 async function cargar(nombre) {
-  const url = enlaceSeguro(CONFIG.planilla?.[nombre]) || `contenido/${nombre}.csv`;
+  const local = enEstaPagina(nombre)[0]?.dataset.csvLocal || `contenido/${nombre}.csv`;
+  const url = enlaceSeguro(CONFIG.planilla?.[nombre]) || local;
   const control = new AbortController();
   const espera = setTimeout(() => control.abort(), 10000);
   try {

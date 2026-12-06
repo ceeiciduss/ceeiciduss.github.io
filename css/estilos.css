@@ -173,6 +173,15 @@ main:focus { outline: none; }
 }
 .menu-sub a:hover { background: var(--superficie-2); }
 .menu-sub a[aria-current="page"] { font-weight: 700; box-shadow: inset 4px 0 0 var(--acento); }
+/* Portales USS: enlaces a sitios de la universidad, con una línea que dice para qué sirven y una flecha de «sale de la web» */
+.menu-sub a.menu-externo { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.15rem; }
+.menu-externo-nombre { display: inline-flex; align-items: center; gap: 0.4rem; }
+.menu-externo-nombre::after { content: '\2197'; font-size: 0.85em; color: var(--tinta-suave); }
+.menu-externo-detalle { font-size: var(--t-pequeno); font-weight: 400; color: var(--tinta-suave); line-height: 1.3; }
+.visualmente-oculto {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 .menu-boton {
   display: none; min-height: 44px; padding: 0.4rem 1rem;
@@ -199,6 +208,7 @@ main:focus { outline: none; }
   .menu-grupo-boton { display: none; }
   .menu-sub, .js .menu-sub { position: static; display: block; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .menu-sub a { padding-inline: 0.25rem; font: 600 1.3rem/1.1 var(--fuente-titulos); }
+  .menu-externo-detalle { font-family: var(--fuente-texto); }
 }
 
 /* ---------- portada ---------- */

@@ -93,8 +93,30 @@ function mostrarError(nombre) {
   }
 }
 
+/**
+ * Fechas que la directiva agregó desde el panel (Apps Script del calendario). Nunca falla: si el script no responde,
+ * el calendario muestra igual las fechas del CSV y solo queda un aviso en la consola.
+ */
+async function cargarPanel() {
+  const url = enlaceSeguro(CONFIG.calendarioPanel);
+  if (!url) return [];
+  try {
+    const respuesta = await fetch(`${url}?formato=csv`, { signal: AbortSignal.timeout(10000) });
+    if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
+    return csvAObjetos(await respuesta.text());
+  } catch (error) {
+    console.warn('No se pudieron cargar las fechas del panel:', error);
+    return [];
+  }
+}
+
 async function iniciar(nombre) {
   try {
+    if (nombre === 'eventos') {
+      const [locales, delPanel] = await Promise.all([cargar(nombre), cargarPanel()]);
+      PESTANAS.eventos.pintar([...locales, ...delPanel]);
+      return;
+    }
     PESTANAS[nombre].pintar(await cargar(nombre));
   } catch (error) {
     console.warn(`No se pudo cargar ${nombre}:`, error);

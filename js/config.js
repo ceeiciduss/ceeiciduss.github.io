@@ -31,4 +31,9 @@ export const CONFIG = {
   // URL de la aplicación web del Apps Script de tutorías (termina en /exec). Pasos: CEEICID/Tutorias - activar.md.
   // Vacío = no se muestra el formulario (no se piden datos que no llegarían a nadie), solo cómo escribirle al CEE.
   tutorias: 'https://script.google.com/macros/s/AKfycbwZS66-psGUTX8XIZ1JJHNmQejN_NSwRZrMNwmRtLTe4cjSE1axQaNiFqpXLpllVBo/exec',
+  // Panel de la directiva (panel.html): URL /exec del Apps Script del calendario y el ID de cliente de «Acceder con Google».
+  // Los dos son públicos (no son claves). Vacíos = el panel dice que aún no está activado y el calendario usa solo el CSV.
+  // Pasos: CEEICID/Calendario - activar.md.
+  calendarioPanel: 'https://script.google.com/macros/s/AKfycbwABat0EuMBv3X8QhGSBkDWBNaTSSLKtQdeJ7jNpglj1SGuCdA6tlmcREz86WBznLSg/exec',
+  googleClientId: '135057128257-jomaqrt4613liqrm7g495b25sddc9lr9.apps.googleusercontent.com',
 };

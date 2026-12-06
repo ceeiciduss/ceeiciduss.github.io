@@ -62,6 +62,7 @@ export const PAGINAS = [
   'malla', 'toma-de-ramos', 'calculadora', 'escala-de-notas', 'material', 'tutorias',
   'calendario', 'convenios', 'informacion', 'preguntas-frecuentes',
   'propuestas', 'actividades', 'directiva', 'buzon',
+  'panel', // panel de la directiva: no va en el menú (enlace en el pie)
 ];
 
 /**

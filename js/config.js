@@ -15,6 +15,9 @@ export const CONFIG = {
     actividades: '',
     recursos: '',
     material: '',
+    clubes: '',
+    mercado: '',
+    practicas: '',
   },
   instagram: 'https://www.instagram.com/ceeiciduss/',
   // URL /exec del Apps Script de Instagram (pasos: CEEICID/Instagram - activar.md). Vacío = la sección no aparece.
@@ -27,6 +30,9 @@ export const CONFIG = {
     'DZocUH6tB42', 'DZbCYUjvdqo', // campaña y convenio de junio
   ],
   buzon: '', // enlace al Google Forms de sugerencias del CEE (por ejemplo https://forms.gle/...)
+  // Contador de visitas: el código de la cuenta de GoatCounter del CEE (lo que va antes de .goatcounter.com). Vacío = no se cuenta nada.
+  // Pasos: CEEICID/Estadisticas - activar.md.
+  estadisticas: '',
   correo: 'listaceeicid@gmail.com', // correo de contacto del CEE (se muestra en el pie y en Tutorías); vacío = no se muestra
   // URL de la aplicación web del Apps Script de tutorías (termina en /exec). Pasos: CEEICID/Tutorias - activar.md.
   // Vacío = no se muestra el formulario (no se piden datos que no llegarían a nadie), solo cómo escribirle al CEE.

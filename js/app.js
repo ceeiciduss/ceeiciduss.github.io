@@ -1,5 +1,5 @@
 // Páginas con contenido de la planilla: inicio, calendario, convenios, información útil, preguntas frecuentes,
-// toma de ramos, propuestas, actividades, directiva y buzón.
+// toma de ramos, propuestas, actividades, directiva, buzón, bienvenida a mechones, prácticas, clubes y compra y venta.
 // Cada página carga solo las pestañas que muestra: si el contenedor de una pestaña está en la página, se descarga.
 // Regla de seguridad: todo lo que viene de la planilla se inserta como TEXTO (textContent), nunca como HTML,
 // y los enlaces pasan por enlaceSeguro().
@@ -9,6 +9,8 @@ import { csvAObjetos } from './csv.js';
 import { leerFecha, hoy, esSi, leerNumero, enlaceSeguro } from './formato.js';
 import { el, iniciarPagina } from './comun.js';
 import { pintarInstagram } from './instagram.js';
+import { esHito, proximoHito, textoCuenta, enlaceGoogleCalendar, enlacesSuscripcion } from './hitos.js';
+import { CATEGORIAS, ESTADOS_ARTICULO, validarAviso, correoAviso, avisosVigentes, formatearPrecio } from './mercado.js';
 
 const HOY = hoy();
 const fDia = new Intl.DateTimeFormat('es-CL', { day: 'numeric' });
@@ -45,7 +47,11 @@ function mensajeVacio(contenedor, texto, etiqueta = 'li') {
 // Por cada pestaña: en qué contenedores se muestra (con lo que se dice si no carga) y cómo dibujarla.
 const PESTANAS = {
   eventos: {
-    contenedores: { 'lista-proximo': 'No se pudo cargar el calendario', 'lista-calendario': 'No se pudo cargar el calendario' },
+    contenedores: {
+      'lista-proximo': 'No se pudo cargar el calendario',
+      'lista-calendario': 'No se pudo cargar el calendario',
+      'lista-mechones': 'No se pudieron cargar las fechas',
+    },
     pintar: pintarEventos,
   },
   avisos: { contenedores: { 'lista-avisos': 'No se pudieron cargar los avisos' }, pintar: pintarAvisos },
@@ -59,6 +65,9 @@ const PESTANAS = {
   actividades: { contenedores: { 'lista-actividades': 'No se pudieron cargar las actividades' }, pintar: pintarActividades },
   material: { contenedores: { 'lista-material': 'No se pudo cargar el material' }, pintar: pintarMaterial },
   recursos: { contenedores: { 'lista-recursos': 'No se pudo cargar la información útil' }, pintar: pintarRecursos },
+  clubes: { contenedores: { 'lista-clubes': 'No se pudieron cargar los clubes' }, pintar: pintarClubes },
+  mercado: { contenedores: { 'lista-mercado': 'No se pudieron cargar los avisos' }, pintar: pintarMercado },
+  practicas: { contenedores: { 'lista-practicas': 'No se pudieron cargar las ofertas' }, pintar: pintarPracticas },
 };
 
 /** Los contenedores de la pestaña que sí están en esta página (vacío si la página no la usa). */
@@ -150,6 +159,7 @@ function pintarEventos(filas) {
   const eventos = leerEventos(filas);
   if (document.getElementById('lista-proximo')) pintarProximo(eventos);
   if (document.getElementById('lista-calendario')) pintarCalendario(eventos);
+  if (document.getElementById('lista-mechones')) pintarMechones(eventos);
 }
 
 // El bloque de la izquierda ya muestra día y mes: aquí va solo el día de la semana o hasta cuándo dura.
@@ -171,9 +181,22 @@ function bloqueDia(e, clase) {
     el('span', { clase: 'dia-mes', texto: sinPunto(fMesCorto.format(e.inicio)) }));
 }
 
+// Cuenta regresiva de la portada: la próxima fecha clave (inscripción, inicio de clases, solemnes, recesos…).
+function pintarCuenta(eventos, yaVisibles) {
+  const cuenta = document.getElementById('cuenta-regresiva');
+  if (!cuenta) return;
+  const hito = proximoHito(eventos, HOY, yaVisibles);
+  cuenta.hidden = !hito;
+  if (!hito) return;
+  cuenta.replaceChildren(
+    el('span', { clase: 'cuenta-dias', texto: textoCuenta(hito, hito.evento.fin ? fCorta.format(hito.evento.fin) : '') }),
+    el('span', { clase: 'cuenta-que', texto: hito.enCurso || hito.dias < 2 ? hito.evento.titulo : `para: ${hito.evento.titulo}` }));
+}
+
 function pintarProximo(eventos) {
   const lista = document.getElementById('lista-proximo');
   const proximos = eventos.filter((e) => !terminado(e)).slice(0, 3);
+  pintarCuenta(eventos, proximos);
   if (!proximos.length) return mensajeVacio(lista, 'No hay fechas próximas publicadas. Revisa el Instagram del CEE.');
   vaciar(lista);
   for (const e of proximos) {
@@ -217,10 +240,49 @@ function pintarCalendario(eventos) {
             pasado ? el('span', { clase: 'etiqueta etiqueta-pasado', texto: 'Ya pasó' }) : null,
             el('span', { texto: detalleEvento(e) })),
           e.descripcion ? el('p', { clase: 'evento-descripcion', texto: e.descripcion }) : null,
-          !pasado ? enlace(e.enlace, e.textoEnlace || 'Más información') : null)));
+          !pasado ? enlace(e.enlace, e.textoEnlace || 'Más información') : null,
+          // Los eventos del CEE (no las fechas académicas ni los feriados, que ya trae la suscripción) se guardan de a uno
+          !pasado && /^(evento|charla|deporte)$/i.test(e.tipo ?? '')
+            ? el('a', { clase: 'evento-guardar', href: enlaceGoogleCalendar(e), target: '_blank', rel: 'noopener', texto: 'Agregar a Google Calendar' })
+            : null)));
     }
     contenedor.append(el('section', { clase: 'mes' },
       el('h2', { clase: 'mes-titulo', texto: mayuscula(fMes.format(grupo[0].inicio)) }), lista));
+  }
+}
+
+// «Recibe las fechas en tu calendario»: la suscripción al archivo calendario.ics que arma generar_paginas.py
+function pintarSuscripcion() {
+  const caja = document.getElementById('suscripcion');
+  if (!caja) return;
+  const enlaces = enlacesSuscripcion(new URL('calendario.ics', location.href).href);
+  caja.querySelector('[data-suscribir="google"]').href = enlaces.google;
+  caja.querySelector('[data-suscribir="apple"]').href = enlaces.apple;
+  const copiar = caja.querySelector('[data-suscribir="copiar"]');
+  const estado = caja.querySelector('.suscripcion-estado');
+  copiar.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(enlaces.directo);
+      estado.textContent = 'Enlace copiado. Pégalo en tu app de calendario, en «Agregar calendario desde URL».';
+    } catch {
+      estado.textContent = `Copia este enlace: ${enlaces.directo}`;
+    }
+  });
+}
+
+// ---------- bienvenida a mechones: las primeras fechas clave del semestre ----------
+
+function pintarMechones(eventos) {
+  const lista = document.getElementById('lista-mechones');
+  const hitos = eventos.filter((e) => !terminado(e) && esHito(e)).slice(0, 6);
+  if (!hitos.length) return mensajeVacio(lista, 'Las fechas del próximo semestre se publican en el calendario apenas la USS las confirme.');
+  vaciar(lista);
+  for (const e of hitos) {
+    lista.append(el('li', { clase: 'proximo-item' },
+      bloqueDia(e, 'proximo-dia'),
+      el('div', {},
+        el('p', { clase: 'proximo-titulo', texto: e.titulo }),
+        el('p', { clase: 'proximo-detalle', texto: detalleEvento(e) }))));
   }
 }
 
@@ -644,6 +706,127 @@ function pintarDirectiva(filas) {
   }
 }
 
+// ---------- clubes y deportes: los que la directiva publica en la pestaña «clubes» ----------
+
+function pintarClubes(filas) {
+  const lista = document.getElementById('lista-clubes');
+  const clubes = filas.filter((f) => f.nombre).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+  if (!clubes.length) {
+    return mensajeVacio(lista, 'Todavía no hay clubes de la carrera publicados. ¿Tienes uno o quieres armarlo? Escríbenos y lo sumamos.');
+  }
+  vaciar(lista);
+  for (const c of clubes) {
+    const detalle = [c.horario, c.lugar].filter(Boolean).join(', ');
+    lista.append(el('li', { clase: 'recurso' },
+      c.tipo ? el('p', { clase: 'etiqueta', texto: c.tipo }) : null,
+      el('h3', { clase: 'recurso-titulo', texto: c.nombre }),
+      c.descripcion ? el('p', { clase: 'recurso-texto', texto: c.descripcion }) : null,
+      detalle ? el('p', { clase: 'recurso-texto', texto: detalle }) : null,
+      enlace(c.contacto, c.texto_contacto || 'Contactar')));
+  }
+}
+
+// ---------- compra y venta: avisos aprobados por la directiva (pestaña «mercado») ----------
+
+let avisosMercado = [];
+let categoriaMercado = 'Todos';
+
+function pintarMercado(filas) {
+  avisosMercado = avisosVigentes(filas, HOY, leerFecha);
+  const filtro = document.getElementById('filtro-mercado');
+  filtro.replaceChildren();
+  const presentes = CATEGORIAS.filter((c) => avisosMercado.some((a) => a.categoria === c));
+  if (presentes.length > 1) {
+    for (const categoria of ['Todos', ...presentes]) {
+      const boton = el('button', { type: 'button', texto: categoria, 'aria-pressed': String(categoria === categoriaMercado) });
+      boton.addEventListener('click', () => {
+        categoriaMercado = categoria;
+        filtro.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === boton)));
+        dibujarMercado();
+      });
+      filtro.append(boton);
+    }
+  }
+  dibujarMercado();
+}
+
+function dibujarMercado() {
+  const lista = document.getElementById('lista-mercado');
+  const visibles = categoriaMercado === 'Todos' ? avisosMercado : avisosMercado.filter((a) => a.categoria === categoriaMercado);
+  if (!visibles.length) return mensajeVacio(lista, 'No hay avisos publicados ahora. Publica el tuyo con el formulario de abajo.');
+  vaciar(lista);
+  for (const a of visibles) {
+    const meta = [a.estado, a.ramo ? `Ramo: ${a.ramo}` : '', `Publicado el ${fCorta.format(a.fecha)}`].filter(Boolean).join(' · ');
+    lista.append(el('li', { clase: 'aviso-venta' },
+      el('p', { clase: 'aviso-venta-precio', texto: formatearPrecio(a.precio) }),
+      el('h3', { clase: 'aviso-venta-titulo', texto: a.titulo }),
+      el('p', { clase: 'etiqueta', texto: a.categoria }),
+      a.detalle ? el('p', { clase: 'recurso-texto', texto: a.detalle }) : null,
+      el('p', { clase: 'aviso-venta-meta', texto: meta }),
+      el('a', { clase: 'enlace-fuerte', href: `https://www.instagram.com/${a.instagram}/`, target: '_blank', rel: 'noopener', texto: `Escribir a @${a.instagram}` })));
+  }
+}
+
+function iniciarFormularioMercado() {
+  const formulario = document.getElementById('formulario-mercado');
+  if (!formulario) return;
+  const correo = String(CONFIG.correo || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+    formulario.hidden = true;
+    document.getElementById('mercado-sin-correo').hidden = false;
+    return;
+  }
+  const llenar = (id, opciones) => {
+    const select = document.getElementById(id);
+    for (const o of opciones) select.append(el('option', { value: o, texto: o }));
+  };
+  llenar('m-categoria', CATEGORIAS);
+  llenar('m-estado', ESTADOS_ARTICULO);
+  const estado = document.getElementById('estado-mercado');
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const datos = Object.fromEntries(new FormData(formulario));
+    const { ok, errores, aviso } = validarAviso({ ...datos, acepto: formulario.elements.acepto.checked });
+    for (const campo of ['titulo', 'categoria', 'estado', 'precio', 'ramo', 'detalle', 'instagram', 'acepto']) {
+      const nodo = document.getElementById(`m-${campo}-error`);
+      const entrada = document.getElementById(`m-${campo}`);
+      nodo.textContent = errores[campo] || '';
+      nodo.hidden = !errores[campo];
+      entrada.setAttribute('aria-invalid', String(Boolean(errores[campo])));
+    }
+    if (!ok) {
+      estado.textContent = 'Revisa los campos marcados.';
+      formulario.querySelector('[aria-invalid="true"]')?.focus();
+      return;
+    }
+    estado.textContent = 'Se abrió un correo con tu aviso: revísalo y envíalo. Lo publicamos cuando la directiva lo apruebe.';
+    location.href = correoAviso(aviso, correo);
+  });
+}
+
+// ---------- prácticas: ofertas que llegan al CEE (pestaña «practicas») ----------
+
+function pintarPracticas(filas) {
+  const lista = document.getElementById('lista-practicas');
+  const ofertas = filas
+    .map((f) => ({ ...f, cierreD: leerFecha(f.cierre) }))
+    .filter((o) => o.empresa && o.cargo && (!o.cierreD || o.cierreD >= HOY))
+    .sort((a, b) => (a.cierreD || Infinity) - (b.cierreD || Infinity));
+  if (!ofertas.length) {
+    return mensajeVacio(lista, 'Ahora no hay ofertas abiertas que hayan llegado al CEE. Revisa los portales de abajo, que se actualizan todos los días.');
+  }
+  vaciar(lista);
+  for (const o of ofertas) {
+    const detalle = [o.ciudad, o.modalidad, o.cierreD ? `Postula hasta el ${fLarga.format(o.cierreD)}` : ''].filter(Boolean).join(' · ');
+    lista.append(el('li', { clase: 'recurso' },
+      el('p', { clase: 'etiqueta', texto: o.empresa }),
+      el('h3', { clase: 'recurso-titulo', texto: o.cargo }),
+      o.detalle ? el('p', { clase: 'recurso-texto', texto: o.detalle }) : null,
+      detalle ? el('p', { clase: 'recurso-texto', texto: detalle }) : null,
+      enlace(o.enlace, 'Ver la oferta')));
+  }
+}
+
 // ---------- buzón (sale de config.js, no de la planilla) ----------
 
 function pintarBuzon() {
@@ -661,6 +844,8 @@ function pintarBuzon() {
 
 iniciarPagina();
 pintarBuzon();
+pintarSuscripcion();
+iniciarFormularioMercado();
 pintarInstagram();
 for (const nombre of Object.keys(PESTANAS)) {
   if (enEstaPagina(nombre).length) iniciar(nombre);

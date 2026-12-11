@@ -59,10 +59,11 @@ export function leerNota(texto) {
  */
 export const PAGINAS = [
   'index',
-  'malla', 'toma-de-ramos', 'calculadora', 'escala-de-notas', 'material', 'tutorias',
-  'calendario', 'convenios', 'informacion', 'preguntas-frecuentes',
+  'malla', 'toma-de-ramos', 'calculadora', 'escala-de-notas', 'material', 'tutorias', 'practicas',
+  'mechones', 'calendario', 'convenios', 'becas', 'clubes', 'mercado', 'informacion', 'preguntas-frecuentes',
   'propuestas', 'actividades', 'directiva', 'buzon',
-  'panel', // panel de la directiva: no va en el menú (enlace en el pie)
+  'panel', // panel de la directiva: enlace directo al final del menú y en el pie
+  'privacidad', // solo en el pie
 ];
 
 /**

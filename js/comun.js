@@ -79,8 +79,24 @@ export function pintarContacto() {
   document.querySelectorAll('[data-si-correo]').forEach((n) => { n.hidden = !valido; });
 }
 
+/**
+ * Contador de visitas de GoatCounter (sin cookies y sin guardar datos que identifiquen a nadie). Solo se activa si
+ * config.js trae el código de la cuenta del CEE (lo que va antes de «.goatcounter.com»). El panel de la directiva no se cuenta.
+ */
+export function iniciarEstadisticas(codigo = CONFIG.estadisticas, pagina = location.pathname) {
+  const c = String(codigo ?? '').trim().toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(c) || /panel\.html$/.test(pagina)) return null;
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://gc.zgo.at/count.js';
+  script.dataset.goatcounter = `https://${c}.goatcounter.com/count`;
+  document.head.append(script);
+  return script;
+}
+
 /** Lo que toda página hace al abrirse. */
 export function iniciarPagina() {
   iniciarMenu();
   pintarContacto();
+  iniciarEstadisticas();
 }

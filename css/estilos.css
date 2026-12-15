@@ -373,6 +373,10 @@ main:focus { outline: none; }
 .recurso { display: grid; gap: 0.35rem; align-content: start; padding: 1.1rem 1.25rem; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); }
 .recurso-titulo { font-size: var(--t-2); font-weight: 700; }
 .recurso-texto { color: var(--tinta-suave); }
+.ramos-linea { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.ramos-linea li { display: grid; grid-template-columns: 5.25rem 1fr; gap: 0.5rem; align-items: baseline; }
+.ramos-linea-sem { font-weight: 600; font-size: var(--t-pequeno); color: var(--acento); }
+.ramos-linea-codigo { display: inline-block; color: var(--tinta-suave); font-size: var(--t-pequeno); white-space: nowrap; }
 .recurso .enlace-fuerte { margin-top: 0.25rem; padding-block: 0.4rem; }
 
 /* ---------- calculadora ---------- */

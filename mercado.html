@@ -5,9 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compra y venta | CEE Ingeniería Civil Industrial USS</title>
-  <meta name="description" content="Libros, calculadoras y materiales usados entre estudiantes de Ingeniería Civil Industrial USS Concepción, con avisos revisados por el CEE.">
+  <meta name="description" content="Libros, calculadoras y materiales usados entre estudiantes de Ingeniería Civil Industrial USS Concepción, en el grupo de WhatsApp IngeMarket.">
   <meta property="og:title" content="Compra y venta | CEE Ingeniería Civil Industrial USS">
-  <meta property="og:description" content="Libros, calculadoras y materiales usados entre estudiantes de Ingeniería Civil Industrial USS Concepción, con avisos revisados por el CEE.">
+  <meta property="og:description" content="Libros, calculadoras y materiales usados entre estudiantes de Ingeniería Civil Industrial USS Concepción, en el grupo de WhatsApp IngeMarket.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CL">
   <meta property="og:url" content="https://ceeiciduss.github.io/mercado.html">
@@ -134,81 +134,9 @@
       <div class="contenedor">
         <header class="cabeza">
           <h1 class="pagina-titulo" id="titulo-mercado">Compra y venta</h1>
-          <p class="intro">Libros, calculadoras y materiales entre estudiantes de la carrera. La directiva revisa los avisos de esta página antes de publicarlos. Cada aviso dura 60 días.</p>
+          <p class="intro">En IngeMarket puedes comprar y vender libros, calculadoras y materiales con estudiantes de la carrera. Entra al grupo de WhatsApp para ver o publicar avisos.</p>
           <a class="boton boton-secundario" href="https://chat.whatsapp.com/H7WEP2bpOGz0GxMy00zZkX?s=sw&amp;p=a&amp;iam=2">Unirme a IngeMarket en WhatsApp</a>
         </header>
-        <div class="filtro" id="filtro-mercado" role="group" aria-label="Filtrar avisos por categoría"></div>
-        <ul class="avisos-venta" id="lista-mercado" aria-busy="true" aria-live="polite">
-          <li class="cargando">Cargando avisos…</li>
-        </ul>
-
-        <div class="mercado-publicar">
-          <div>
-            <h2 class="subtitulo" id="publicar-aviso">Publica tu aviso</h2>
-            <h3 class="mercado-reglas-titulo">Reglas</h3>
-            <ul class="mercado-reglas">
-              <li>Solo cosas para estudiar o para la vida universitaria: libros, calculadoras, materiales de dibujo o laboratorio, delantales.</li>
-              <li>No se venden trabajos, tareas ni pruebas resueltas, ni apuntes o material de otra persona sin su permiso.</li>
-              <li>El contacto es por tu Instagram: la web no muestra tu correo, tu teléfono ni tu nombre completo.</li>
-              <li>El CEE solo publica el aviso: no cobra comisión ni responde por la venta.</li>
-              <li>Para entregar, júntense en la sede y en horario de clases. No pagues antes de ver el producto.</li>
-            </ul>
-          </div>
-          <form class="formulario" id="formulario-mercado" novalidate aria-labelledby="publicar-aviso">
-            <div class="campo">
-              <label for="m-titulo">Qué vendes</label>
-              <input id="m-titulo" name="titulo" maxlength="80" placeholder="Por ejemplo: Calculadora Casio fx-991" required>
-              <p class="error-campo" id="m-titulo-error" hidden></p>
-            </div>
-            <div class="campos-fila">
-              <div class="campo">
-                <label for="m-categoria">Categoría</label>
-                <select id="m-categoria" name="categoria" required><option value="">Elige</option></select>
-                <p class="error-campo" id="m-categoria-error" hidden></p>
-              </div>
-              <div class="campo">
-                <label for="m-estado">Estado</label>
-                <select id="m-estado" name="estado" required><option value="">Elige</option></select>
-                <p class="error-campo" id="m-estado-error" hidden></p>
-              </div>
-            </div>
-            <div class="campos-fila">
-              <div class="campo">
-                <label for="m-precio">Precio en pesos</label>
-                <input id="m-precio" name="precio" inputmode="numeric" maxlength="10" placeholder="15000" required aria-describedby="m-precio-ayuda">
-                <p class="ayuda" id="m-precio-ayuda">0 si lo regalas.</p>
-                <p class="error-campo" id="m-precio-error" hidden></p>
-              </div>
-              <div class="campo">
-                <label for="m-ramo">Ramo <span class="opcional">(opcional)</span></label>
-                <input id="m-ramo" name="ramo" maxlength="60" placeholder="Cálculo I">
-                <p class="error-campo" id="m-ramo-error" hidden></p>
-              </div>
-            </div>
-            <div class="campo">
-              <label for="m-detalle">Detalle <span class="opcional">(opcional)</span></label>
-              <textarea id="m-detalle" name="detalle" rows="3" maxlength="300" placeholder="Edición, estado, si incluye algo más"></textarea>
-              <p class="error-campo" id="m-detalle-error" hidden></p>
-            </div>
-            <div class="campo">
-              <label for="m-instagram">Tu usuario de Instagram</label>
-              <input id="m-instagram" name="instagram" maxlength="60" autocomplete="off" placeholder="@tu.usuario" required aria-describedby="m-instagram-ayuda">
-              <p class="ayuda" id="m-instagram-ayuda">Es lo único tuyo que sale en el aviso, para que te escriban.</p>
-              <p class="error-campo" id="m-instagram-error" hidden></p>
-            </div>
-            <div class="campo campo-casilla">
-              <label class="opcion"><input type="checkbox" id="m-acepto" name="acepto"> Acepto las reglas y que mi usuario de Instagram se publique por 60 días.</label>
-              <p class="error-campo" id="m-acepto-error" hidden></p>
-            </div>
-            <button type="submit" class="boton boton-principal">Preparar el correo</button>
-            <p class="ayuda">Se abre un correo dirigido al CEE con tu aviso: revísalo y envíalo. Lo publicamos cuando la directiva lo apruebe.</p>
-            <div class="estado-envio" id="estado-mercado" role="status"></div>
-          </form>
-          <div class="formulario" id="mercado-sin-correo" hidden>
-            <p>Para publicar, mándanos tu aviso por mensaje directo a <a data-enlace="instagram" href="https://www.instagram.com/ceeiciduss/">Instagram @ceeiciduss</a>.</p>
-          </div>
-        </div>
-        <p class="nota-pequena nota-cierre">¿Vendiste antes de los 60 días o quieres bajar tu aviso? Escríbenos y lo sacamos. Más detalles en <a href="privacidad.html">Privacidad</a>.</p>
       </div>
     </section>
   </main>

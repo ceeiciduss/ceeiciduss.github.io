@@ -104,6 +104,8 @@ function cargarMalla() {
 function guardar() {
   escribir(actual.clave, { aprobados: [...aprobados], plan });
   escribir(PREFERENCIAS, { malla: actual.id, paso, soloDisponibles });
+  // Mi horario lee este resumen (mismo sitio) para mostrar las secciones de los ramos elegidos aquí.
+  escribir('ceeicid-semestre-malla', { malla: actual.nombre, ramos: plan.map((id) => indice.get(id)?.nombre ?? id) });
 }
 
 // ---------- mensajes y deshacer ----------

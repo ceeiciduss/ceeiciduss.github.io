@@ -11,7 +11,7 @@ function tablas(plan) {
     dias: dias.slice(0, diasVisibles(plan)),
     grilla: semana(plan).map(f => [f.hora, ...f.celdas.slice(0, diasVisibles(plan)).map(celda =>
       celda.map(({s,fin}) => etiqueta(s) + '\nHasta ' + fin).join('\n'))]),
-    lista: plan.map(s => [s.nombre, tipos[s.tipo], s.seccion, s.cupo === 'pendiente' ? 'Por publicar' : s.nrc, s.bloques.map(bloqueTexto).join('\n'), reserva(s)]),
+    lista: plan.map(s => [s.nombre, tipos[s.tipo], s.seccion, s.cupo === 'pendiente' ? 'Por publicar' : s.nrc, s.bloques.map(bloqueTexto).join('\n'), s.docentes.join('\n') || 'Por confirmar']),
     avisos
   };
 }
@@ -79,7 +79,7 @@ export function pdfHorario(plan) {
   fila(cabecera,anchos,true);
   for (const bloque of grilla) fila(bloque,anchos);
   y += 16;
-  cabecera = ['Asignatura','Componente','Sección','NRC','Bloques','Cupos'];
+  cabecera = ['Asignatura','Componente','Sección','NRC','Bloques','Docente'];
   const columnas = [192,97,61,66,212,164];
   // Si la lista completa cabe en la página siguiente, evita partirla entre dos páginas.
   const altoLista = [cabecera,...lista].reduce((alto,f) => alto + altura(distribuir(f,columnas)),0);
@@ -167,7 +167,7 @@ export function excelHorario(plan) {
     [0,2,3,4].map(n => '<xf numFmtId="0" fontId="'+(n===2?1:0)+'" fillId="'+n+'" borderId="0" xfId="0" applyAlignment="1" applyFill="1" applyFont="1"><alignment vertical="center" horizontal="center" wrapText="1"/></xf>').join('')+
     '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   archivos['xl/worksheets/sheet1.xml']=hoja([['Inicio',...vistos],...grilla],[12,...vistos.map(() => 34)]);
-  archivos['xl/worksheets/sheet2.xml']=hoja([['Ramo','Componente','Sección','NRC','Bloques','Cupos'],...lista],[39,20,14,13,37,38]);
+  archivos['xl/worksheets/sheet2.xml']=hoja([['Ramo','Componente','Sección','NRC','Bloques','Docente'],...lista],[39,20,14,13,37,38]);
   archivos['xl/worksheets/sheet3.xml']=hoja([[tituloHorario],[fecha],[advertencia],...avisos.map(a => [a])],[110]);
   return paquete(archivos);
 }

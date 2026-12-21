@@ -13,6 +13,13 @@ export const EQUIVALENCIAS = {
 };
 // Electivo Gestión Personal y Habilidades para la Vida (ELECDGEE01) del plan 2024: se inscribe uno de estos tres.
 export const ELECTIVO_DGEE = ['DGEE 0001', 'DGEE 0002', 'DGEE 0003'];
+// Nombres de la malla interactiva que no coinciden letra a letra con la programación.
+const DESDE_MALLA = {
+  'gestion personal y habilidades para la vida': ELECTIVO_DGEE,
+  'introduccion a la economia': ['ICID D001'],
+  'microeconomia': ['ICID D001'],
+  'tecnologias en gestion empresarial': ['ICID C002'],
+};
 export const porNrc = new Map(OFERTA.map(s => [s.nrc, s]));
 export const cursos = new Map();
 for (const s of OFERTA) {
@@ -29,7 +36,15 @@ export const combinan = (a, b) => a.codigo !== b.codigo || a.tipo === b.tipo || 
   (a.conector.includes(b.liga) && b.conector.includes(a.liga));
 export const pareja = (s, plan) => plan.filter(r => r.codigo === s.codigo && r.tipo !== s.tipo);
 export const normalizarHorario = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-export const bloqueTexto = ([d, a, b]) => (dias[d] || 'Día por confirmar') + ' ' + a + '–' + b;
+/** Códigos de la programación que corresponden a un ramo de la malla (vacío si no se dicta este semestre). */
+export function codigosDeMalla(nombre) {
+  const n = normalizarHorario(nombre).replace(/[^a-z0-9 ]/g, '');
+  if (DESDE_MALLA[n]) return DESDE_MALLA[n];
+  if (/^electivo( [ivx]+)?:? (de )?formacion integral/.test(n)) return [...cursos.keys()].filter(c => c.startsWith('CFIN'));
+  return [...cursos].filter(([codigo, g]) => [g[0].nombre, ...(EQUIVALENCIAS[codigo] || [])]
+    .some(x => normalizarHorario(x).replace(/[^a-z0-9 ]/g, '') === n)).map(([codigo]) => codigo);
+}
+export const bloqueTexto =([d, a, b]) => (dias[d] || 'Día por confirmar') + ' ' + a + '–' + b;
 
 export function agregar(plan, nrc) {
   const s = porNrc.get(nrc);

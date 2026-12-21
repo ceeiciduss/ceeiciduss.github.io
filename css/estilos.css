@@ -1006,6 +1006,15 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .h-ayuda { background:var(--superficie-2); border-radius:0 0 12px 12px; padding:.7rem 1.5rem; margin-bottom:1.2rem; }
 .horario summary { cursor:pointer; font-weight:600; color:var(--marino); }
 .h-ayuda p { max-width:95ch; margin:.7rem 0; }
+.h-malla { background:var(--superficie); border:1px solid var(--linea); border-radius:var(--radio); padding:.8rem 1.2rem; margin-bottom:1.2rem; }
+.h-malla p { margin:0; }
+.h-chips { list-style:none; display:flex; flex-wrap:wrap; gap:.45rem; margin:.65rem 0 0; padding:0; }
+.h-chip { font:inherit; font-size:var(--t-pequeno); border:1px solid var(--marino); color:var(--marino); background:var(--superficie); border-radius:999px; padding:.3rem .8rem; cursor:pointer; min-height:2.2rem; }
+.h-chip:hover { background:var(--superficie-2); }
+.h-chip-ok { background:var(--marino); color:#fff; }
+.h-chip-ok:hover { background:var(--marino); }
+.h-chip-no { border-style:dashed; border-color:var(--linea); color:var(--tinta-suave); cursor:default; display:flex; align-items:center; }
+.h-docente { color:var(--tinta-suave); font-size:var(--t-pequeno); }
 .h-zonas { display:grid; grid-template-columns:minmax(19rem,26%) minmax(0,1fr); gap:1.2rem; align-items:start; }
 .h-buscar,.h-plan { background:white; border:1px solid var(--linea); padding:1.12rem; border-radius:var(--radio); min-width:0; }
 .h-buscar>label,.h-barra h2 { display:block; font:700 1.75rem/1.2 var(--fuente-titulos); margin:0; }

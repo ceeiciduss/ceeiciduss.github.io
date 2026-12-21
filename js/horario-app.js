@@ -1,5 +1,5 @@
 import { iniciarPagina, el } from './comun.js';
-import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja } from './horario.js';
+import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja, codigosDeMalla } from './horario.js';
 import { descargarHorario } from './horario-descarga.js';
 
 iniciarPagina();
@@ -51,25 +51,65 @@ function opcion(s) {
   return el('div', { clase: 'h-opcion' + (elegida === s ? ' h-seleccion' : '') },
     el('div', { clase: 'h-fila' }, el('strong', { texto: s.cupo === 'pendiente' ? s.seccion : 'NRC ' + s.nrc + ' · ' + s.seccion }), b),
     ...s.bloques.map(bloque => el('div', { texto: bloqueTexto(bloque) })),
+    el('div', { clase: 'h-docente', texto: profe(s) }),
     el('small', { texto: reserva(s) }),
     ...pareja(s, plan).map(r => combinan(s, r)
       ? el('small', { clase: 'h-verde', texto: 'Se combina con tu NRC ' + r.nrc })
       : el('strong', { clase: 'h-rojo', texto: 'No va con tu NRC ' + r.nrc + ' (' + tipos[r.tipo].toLowerCase() + ')' })),
     cruces.length && permitida(s) ? el('strong', { clase: 'h-rojo', texto: 'Tope con ' + [...new Set(cruces.map(x => x.otro.nombre))].join(', ') }) : null);
 }
+// ---------- semestre armado en la malla interactiva (misma web, mismo navegador) ----------
+let deMalla = { malla: '', ramos: [] };
+try { deMalla = JSON.parse(localStorage.getItem('ceeicid-semestre-malla')) || deMalla; } catch { /* sin almacenamiento */ }
+const codigosMalla = new Set(deMalla.ramos.flatMap(codigosDeMalla));
+function verRamosDe(codigos) {
+  if (codigos.length === 1) return enfocar(codigos[0]);
+  entrada.value = codigos[0].split(' ')[0];       // DGEE o CFIN: muestra todas las opciones del electivo
+  abierto = '';
+  catalogo();
+  buscar('lista').scrollTop = 0;
+  entrada.focus();
+}
+function pintarMalla() {
+  const caja = buscar('malla');
+  if (!deMalla.ramos.length) {
+    caja.replaceChildren(el('p', {}, el('strong', { texto: '¿Ya armaste tu semestre? ' }),
+      el('span', { texto: 'Elige tus ramos en la ' }), el('a', { href: 'malla.html', texto: 'malla interactiva' }),
+      el('span', { texto: ' y vuelve: aquí verás cuáles se dictan, sus secciones y profes.' })));
+    return;
+  }
+  const chips = deMalla.ramos.map(nombre => {
+    const codigos = codigosDeMalla(nombre);
+    if (!codigos.length) return el('li', { clase: 'h-chip h-chip-no', texto: nombre + ' · no se dicta este semestre' });
+    const listo = plan.some(s => codigos.includes(s.codigo));
+    const b = boton((listo ? '✓ ' : '') + nombre, () => verRamosDe(codigos), 'h-chip' + (listo ? ' h-chip-ok' : ''));
+    b.setAttribute('aria-label', nombre + (listo ? ', ya está en tu horario' : ', ver secciones'));
+    return el('li', {}, b);
+  });
+  caja.replaceChildren(el('p', {}, el('strong', { texto: 'Tu semestre en la ' + (deMalla.malla || 'malla') + ': ' }),
+    el('span', { texto: 'toca un ramo para ver sus secciones. ' }), el('a', { href: 'malla.html', texto: 'Cambiar en la malla' })),
+    el('ul', { clase: 'h-chips' }, ...chips));
+}
+function profe(s) {
+  if (s.cupo === 'pendiente') return 'Docente por confirmar';
+  return (s.docentes.length > 1 ? 'Docentes: ' : 'Docente: ') + (s.docentes.join(', ') || 'por confirmar');
+}
 function catalogo() {
   const q = normalizarHorario(entrada.value);
   const resultado = [];
-  for (const [codigo, grupo] of cursos) {
+  // Primero los ramos del semestre armado en la malla; el resto, en orden alfabético.
+  for (const [codigo, grupo] of [...cursos].sort((a, b) => codigosMalla.has(b[0]) - codigosMalla.has(a[0]))) {
     const nombre = grupo[0].nombre;
     const antiguos = EQUIVALENCIAS[codigo] || [];
     const porAntiguo = Boolean(q) && antiguos.some(a => normalizarHorario(a).includes(q)) && !normalizarHorario(nombre).includes(q);
     const incluye = porAntiguo || normalizarHorario(nombre + ' ' + codigo).includes(q) || normalizarHorario(codigo.replace(' ', '')).includes(q);
-    const secciones = grupo.filter(s => (!soloIc.checked || permitida(s)) && (incluye || s.nrc.includes(q)));
+    const secciones = grupo.filter(s => (!soloIc.checked || permitida(s)) && (incluye || s.nrc.includes(q) ||
+      (q.length > 2 && normalizarHorario(s.docentes.join(' ')).includes(q))));
     if (!secciones.length) continue;
     const cuantos = plan.filter(s => s.codigo === codigo).length;
     const detalle = el('details', { clase: 'h-ramo' }, el('summary', {},
-      el('span', { texto: nombre }), el('small', { texto: cuantos ? cuantos + ' en plan' : secciones.length + ' NRC' })));
+      el('span', { texto: nombre }), el('small', { texto: (codigosMalla.has(codigo) ? 'En tu malla · ' : '') +
+        (cuantos ? cuantos + ' en plan' : secciones.length + ' NRC') })));
     detalle.open = codigo === abierto || Boolean(q && (q.length > 2 || !incluye));
     detalle.addEventListener('toggle', () => {
       if (detalle.isConnected && detalle.open) abierto = codigo;
@@ -159,12 +199,14 @@ function pintar() {
     for (const b of [ir, quitar]) b.setAttribute('aria-label', b.textContent + ' ' + nrcTexto(s));
     resumen.append(el('div', { clase: 'h-resumen' }, el('div', {},
       el('strong', { texto: s.nombre }), el('div', { texto: s.cupo === 'pendiente' ? tipos[s.tipo] + ' · ' + s.seccion : tipos[s.tipo] + ' · ' + s.seccion + ' · ' + nrcTexto(s) }),
+      el('small', { texto: profe(s) }),
       ...s.bloques.filter(b => b[0] < 0).map(b => el('small', { texto: bloqueTexto(b) }))), ir, quitar));
   }
   buscar('elegidos').textContent = 'Mis NRC' + (plan.length ? ' (' + plan.length + ')' : '');
   buscar('borrar').hidden = !plan.length;
   buscar('pdf').disabled = buscar('xlsx').disabled = !plan.length;
   agenda(informe);
+  pintarMalla();
 }
 for (const [n,evento] of [[entrada,'input'],[soloIc,'change']]) n.addEventListener(evento, () => {
   abierto = '';

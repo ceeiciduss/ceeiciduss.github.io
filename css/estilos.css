@@ -1014,6 +1014,10 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .h-chip-ok { background:var(--marino); color:#fff; }
 .h-chip-ok:hover { background:var(--marino); }
 .h-chip-no { border-style:dashed; border-color:var(--linea); color:var(--tinta-suave); cursor:default; display:flex; align-items:center; }
+.h-sct { display:grid; gap:.3rem; margin:0 0 .8rem; padding:.6rem .8rem; border-radius:var(--radio-chico); background:var(--superficie-2); }
+.h-sct-barra { display:block; height:.45rem; border-radius:999px; background:var(--superficie); overflow:hidden; }
+.h-sct-barra span { display:block; height:100%; background:var(--marino); }
+.h-sct-alto .h-sct-barra span { background:var(--error); }
 .h-docente { color:var(--tinta-suave); font-size:var(--t-pequeno); }
 .h-zonas { display:grid; grid-template-columns:minmax(19rem,26%) minmax(0,1fr); gap:1.2rem; align-items:start; }
 .h-buscar,.h-plan { background:white; border:1px solid var(--linea); padding:1.12rem; border-radius:var(--radio); min-width:0; }

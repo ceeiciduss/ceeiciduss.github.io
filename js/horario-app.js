@@ -1,6 +1,7 @@
 import { iniciarPagina, el } from './comun.js';
 import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja, codigosDeMalla, minutos, finModulo } from './horario.js';
 import { descargarHorario } from './horario-descarga.js';
+import { creditosPlan, textoCreditos } from './horario-creditos.js';
 
 iniciarPagina();
 const buscar = id => document.getElementById('h-' + id);
@@ -192,6 +193,13 @@ function pintar() {
       boton('Ver ejemplo del video', () => actualizar(recuperar(['5942','26552','27529']), true)));
   } else {
     if (ejemplo) estado.append(el('strong', { texto: 'Ejemplo del video. ' }), boton('Volver a mi horario', () => actualizar([])));
+    // Créditos SCT con la malla elegida en la malla interactiva (o la 2024); tope de 35 por semestre.
+    const sct = creditosPlan(plan, deMalla.malla);
+    const [total, ...notas] = textoCreditos(sct);
+    estado.append(el('div', { clase: 'h-sct' + (sct.exceso ? ' h-sct-alto' : '') },
+      el('strong', { texto: total }),
+      el('span', { clase: 'h-sct-barra', 'aria-hidden': 'true' }, el('span', { style: 'width:' + Math.min(100, sct.total / sct.tope * 100) + '%' })),
+      ...notas.map((t, i) => el(sct.exceso && !i ? 'strong' : 'small', { clase: sct.exceso && !i ? 'h-rojo' : '', texto: t }))));
     if (informe.avisos.length) {
       const ul = el('ul', { clase: 'h-alertas' });
       for (const texto of informe.avisos) ul.append(el('li', { texto }));
@@ -223,5 +231,5 @@ for (const [n,evento] of [[entrada,'input'],[soloIc,'change']]) n.addEventListen
   buscar('lista').scrollTop = 0;
 });
 buscar('borrar').onclick = () => { if (ejemplo || confirm('¿Quitar todas las secciones de tu horario?')) actualizar([]); };
-for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato);
+for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato, textoCreditos(creditosPlan(plan, deMalla.malla)));
 pintar();

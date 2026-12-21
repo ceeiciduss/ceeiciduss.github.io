@@ -26,8 +26,8 @@ function conPausas(filas, columnas) {
   });
   return salida;
 }
-function tablas(plan) {
-  const {avisos} = revisar(plan);
+function tablas(plan, extras = []) {
+  const avisos = [...extras, ...revisar(plan).avisos];
   return {
     dias: dias.slice(0, diasVisibles(plan)),
     grilla: conPausas(semana(plan).map(f => [f.hora, ...f.celdas.slice(0, diasVisibles(plan)).map(celda =>
@@ -38,8 +38,8 @@ function tablas(plan) {
 }
 
 // PDF con texto seleccionable en Windows-1252 y paginación por fila completa.
-export function pdfHorario(plan) {
-  const {grilla, lista, avisos, dias: vistos} = tablas(plan);
+export function pdfHorario(plan, extras = []) {
+  const {grilla, lista, avisos, dias: vistos} = tablas(plan, extras);
   const objetos = ['', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
     '<< /Type /XObject /Subtype /Image /Width 132 /Height 132 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' +
@@ -182,8 +182,8 @@ function hoja(filas, anchos) {
   });
   return xml+'</sheetData><pageSetup orientation="landscape" fitToWidth="1"/></worksheet>';
 }
-export function excelHorario(plan) {
-  const {grilla, lista, avisos, dias: vistos} = tablas(plan);
+export function excelHorario(plan, extras = []) {
+  const {grilla, lista, avisos, dias: vistos} = tablas(plan, extras);
   const archivos = {};
   const hojas = ['Semana','Mis NRC','Avisos'];
   const elementos = ['workbook','styles',...hojas.map((_,i) => 'worksheets/sheet'+(i+1))];
@@ -204,9 +204,9 @@ export function excelHorario(plan) {
   archivos['xl/worksheets/sheet3.xml']=hoja([[tituloHorario],[fecha],[advertencia],...avisos.map(a => [a])],[110]);
   return paquete(archivos);
 }
-export function descargarHorario(plan, formato) {
+export function descargarHorario(plan, formato, extras = []) {
   if (!plan.length) return;
-  const archivo = formato === 'pdf' ? pdfHorario(plan) : excelHorario(plan);
+  const archivo = formato === 'pdf' ? pdfHorario(plan, extras) : excelHorario(plan, extras);
   const enlace = document.createElement('a');
   enlace.href = URL.createObjectURL(archivo);
   enlace.download = 'Mi horario ICID 202710.' + formato;

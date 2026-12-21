@@ -91,6 +91,29 @@ function pintarMalla() {
     el('span', { texto: 'toca un ramo para ver sus secciones. ' }), el('a', { href: 'malla.html', texto: 'Cambiar en la malla' })),
     el('ul', { clase: 'h-chips' }, ...chips));
 }
+// Plan de estudios para contar créditos: el elegido aquí, el del semestre armado en la malla o el último abierto en la malla.
+// Sin ninguno, la 2024. Los créditos cambian entre planes (ej. Gestión Logística: 5 en la antigua, 8 en la 2024).
+const NOMBRE_MALLA = { '2024': 'Malla 2024', antigua: 'Malla antigua' };
+function mallaElegida() {
+  try {
+    const propia = localStorage.getItem('ceeicid-horario-malla');
+    if (propia) return propia;
+    if (deMalla.malla) return deMalla.malla;
+    return NOMBRE_MALLA[JSON.parse(localStorage.getItem('ceeicid-malla-preferencias'))?.malla] || '';
+  } catch { return deMalla.malla || ''; }
+}
+function selectorMalla(actual) {
+  const lista = el('select', { id: 'h-plan-malla' },
+    el('option', { value: 'Malla 2024', texto: 'Malla 2024' }),
+    el('option', { value: 'Malla antigua', texto: 'Malla antigua (plan 2019)' }));
+  lista.value = actual;
+  lista.addEventListener('change', () => {
+    try { localStorage.setItem('ceeicid-horario-malla', lista.value); } catch { /* sin almacenamiento */ }
+    pintar();
+    document.getElementById('h-plan-malla')?.focus();
+  });
+  return el('label', { clase: 'h-sct-malla' }, el('span', { texto: 'Contar créditos con: ' }), lista);
+}
 function profe(s) {
   if (s.cupo === 'pendiente') return 'Docente por confirmar';
   return (s.docentes.length > 1 ? 'Docentes: ' : 'Docente: ') + (s.docentes.join(', ') || 'por confirmar');
@@ -194,12 +217,13 @@ function pintar() {
   } else {
     if (ejemplo) estado.append(el('strong', { texto: 'Ejemplo del video. ' }), boton('Volver a mi horario', () => actualizar([])));
     // Créditos SCT con la malla elegida en la malla interactiva (o la 2024); tope de 35 por semestre.
-    const sct = creditosPlan(plan, deMalla.malla);
+    const sct = creditosPlan(plan, mallaElegida());
     const [total, ...notas] = textoCreditos(sct);
     estado.append(el('div', { clase: 'h-sct' + (sct.exceso ? ' h-sct-alto' : '') },
       el('strong', { texto: total }),
       el('span', { clase: 'h-sct-barra', 'aria-hidden': 'true' }, el('span', { style: 'width:' + Math.min(100, sct.total / sct.tope * 100) + '%' })),
-      ...notas.map((t, i) => el(sct.exceso && !i ? 'strong' : 'small', { clase: sct.exceso && !i ? 'h-rojo' : '', texto: t }))));
+      ...notas.map((t, i) => el(sct.exceso && !i ? 'strong' : 'small', { clase: sct.exceso && !i ? 'h-rojo' : '', texto: t })),
+      selectorMalla(sct.malla)));
     if (informe.avisos.length) {
       const ul = el('ul', { clase: 'h-alertas' });
       for (const texto of informe.avisos) ul.append(el('li', { texto }));
@@ -210,7 +234,7 @@ function pintar() {
       estado.append(el('p', { clase: 'h-peq', texto: 'Confirma en la USS que los NRC de cada ramo se puedan inscribir juntos.' }));
     }
   }
-  const sctRamo = creditosPlan(plan, deMalla.malla).porCodigo;
+  const sctRamo = creditosPlan(plan, mallaElegida()).porCodigo;
   for (const s of plan) {
     const ir = boton('Cambiar', () => enfocar(s.codigo));
     const quitar = boton('Quitar', () => actualizar(plan.filter(r => r !== s)));
@@ -233,5 +257,5 @@ for (const [n,evento] of [[entrada,'input'],[soloIc,'change']]) n.addEventListen
   buscar('lista').scrollTop = 0;
 });
 buscar('borrar').onclick = () => { if (ejemplo || confirm('¿Quitar todas las secciones de tu horario?')) actualizar([]); };
-for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato, creditosPlan(plan, deMalla.malla));
+for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato, creditosPlan(plan, mallaElegida()));
 pintar();

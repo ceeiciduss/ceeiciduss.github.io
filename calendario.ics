@@ -184,24 +184,51 @@ CATEGORIES:Académico
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:05a211b07be65e7c@ceeiciduss.github.io
+UID:4698b64665b07267@ceeiciduss.github.io
 DTSTAMP:20261221T120000Z
-DTSTART;VALUE=DATE:20261221
-DTEND;VALUE=DATE:20261223
-SUMMARY:Inscripción de asignaturas del primer semestre 2027
-DESCRIPTION:La universidad informa por comunicado oficial las fechas y hora
- rios de cada carrera y sede.\nMás información: https://ceeiciduss.github
- .io/toma-de-ramos.html
+DTSTART;TZID=America/Santiago:20261221T083000
+SUMMARY:Apertura de inscripción con beneficio de prioridad
+DESCRIPTION:Para estudiantes con beneficio de prioridad. Abierto durante to
+ do el proceso.\nMás información: https://ceeiciduss.github.io/horario.ht
+ ml
 CATEGORIES:Académico
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:69b6d58ab0b9cb0c@ceeiciduss.github.io
+UID:73b55c39540ea7f4@ceeiciduss.github.io
+DTSTAMP:20261222T120000Z
+DTSTART;TZID=America/Santiago:20261222T110000
+DTEND;TZID=America/Santiago:20261222T114500
+SUMMARY:Inscripción regular de Industrial
+DESCRIPTION:Primer semestre 2027. Revisa los requisitos y las reservas de c
+ upo. Confirma los bloques en el portal.\nMás información: https://ceeici
+ duss.github.io/horario.html
+LOCATION:Concepción TP2
+CATEGORIES:Académico
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:0e4d7f8ac1c5afb8@ceeiciduss.github.io
+DTSTAMP:20261222T120000Z
+DTSTART;VALUE=DATE:20261222
+DTEND;VALUE=DATE:20270119
+SUMMARY:Modificación de asignaturas en el portal USS desde las 18:00 del 2
+ 2 de diciembre
+DESCRIPTION:Desde las 18:00 del 22 de diciembre hasta el 18 de enero de 202
+ 7. La USS no indicó una hora de cierre.\nMás información: https://ceeic
+ iduss.github.io/horario.html
+CATEGORIES:Académico
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:5cb073b0567493c3@ceeiciduss.github.io
 DTSTAMP:20261223T120000Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20270301
-SUMMARY:Modificación y regularización de la inscripción de asignaturas
-DESCRIPTION:Para el primer semestre 2027.
+SUMMARY:Regularización académica del primer semestre 2027
+DESCRIPTION:Plazo general del calendario académico. Los cambios en el port
+ al terminan el 18 de enero. Para regularizar después consulta a la carrer
+ a.
 CATEGORIES:Académico
 TRANSP:TRANSPARENT
 END:VEVENT

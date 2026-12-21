@@ -1,0 +1,164 @@
+import { iniciarPagina, el } from './comun.js';
+import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario } from './horario.js';
+import { descargarHorario } from './horario-descarga.js';
+
+iniciarPagina();
+const buscar = id => document.getElementById('h-' + id);
+const entrada = buscar('q');
+const soloIc = buscar('disponibles');
+const guardado = 'ceeicid-horario-202710-TP2';
+let plan = [];
+let abierto = '';
+let ejemplo = false;
+try { plan = recuperar(JSON.parse(localStorage.getItem(guardado))); } catch { sinGuardado(); }
+function sinGuardado() {
+  buscar('local').textContent = 'No se pudo guardar tu selección en el navegador. Descárgala antes de salir y confirma tus ramos en el portal.';
+}
+function boton(texto, accion, clase = 'boton-texto') {
+  const b = el('button', { type: 'button', clase, texto });
+  b.addEventListener('click', accion);
+  return b;
+}
+function actualizar(nuevo, demo = false) {
+  plan = nuevo;
+  ejemplo = demo;
+  if (!demo) {
+    try { localStorage.setItem(guardado, JSON.stringify(plan.map(s => s.nrc))); } catch { sinGuardado(); }
+  }
+  pintar();
+}
+function enfocar(codigo) {
+  entrada.value = '';
+  abierto = codigo;
+  catalogo();
+  const grupo = buscar('lista').querySelector('details[open]');
+  if (grupo) grupo.querySelector('summary').focus();
+  else entrada.focus();
+}
+function opcion(s) {
+  const elegida = plan.find(r => clave(r) === clave(s));
+  const cruces = choques(s, plan);
+  const texto = elegida === s ? 'Quitar' : elegida ? 'Cambiar a ' + s.nrc : 'Agregar';
+  const b = boton(texto, () => {
+    abierto = s.codigo;
+    actualizar(elegida === s ? plan.filter(r => r !== s) : agregar(plan, s.nrc));
+    document.getElementById('nrc-' + s.nrc)?.focus({ preventScroll: true });
+  }, 'h-elegir');
+  b.id = 'nrc-' + s.nrc;
+  b.setAttribute('aria-label', texto + ' · ' + s.nombre + ' · NRC ' + s.nrc);
+  b.disabled = !permitida(s);
+  if (b.disabled) b.textContent = 'Otra carrera';
+  return el('div', { clase: 'h-opcion' + (elegida === s ? ' h-seleccion' : '') },
+    el('div', { clase: 'h-fila' }, el('strong', { texto: 'NRC ' + s.nrc + ' · ' + s.seccion }), b),
+    ...s.bloques.map(bloque => el('div', { texto: bloqueTexto(bloque) })),
+    el('small', { texto: reserva(s) }),
+    cruces.length && permitida(s) ? el('strong', { clase: 'h-rojo', texto: 'Tope con ' + [...new Set(cruces.map(x => x.otro.nombre))].join(', ') }) : null);
+}
+function catalogo() {
+  const q = normalizarHorario(entrada.value);
+  const resultado = [];
+  for (const [codigo, grupo] of cursos) {
+    const nombre = grupo[0].nombre;
+    const incluye = normalizarHorario(nombre + ' ' + codigo).includes(q) || normalizarHorario(codigo.replace(' ', '')).includes(q);
+    const secciones = grupo.filter(s => (!soloIc.checked || permitida(s)) && (incluye || s.nrc.includes(q)));
+    if (!secciones.length) continue;
+    const cuantos = plan.filter(s => s.codigo === codigo).length;
+    const detalle = el('details', { clase: 'h-ramo' }, el('summary', {},
+      el('span', { texto: nombre }), el('small', { texto: cuantos ? cuantos + ' en plan' : secciones.length + ' NRC' })));
+    detalle.open = codigo === abierto || Boolean(q && (q.length > 2 || !incluye));
+    detalle.addEventListener('toggle', () => {
+      if (detalle.isConnected && detalle.open) abierto = codigo;
+    });
+    if (new Set(grupo.map(s => s.tipo)).size > 1) {
+      detalle.append(el('p', { clase: 'h-nota', texto: 'Revisa si debes tomar ambos componentes y qué secciones van juntas.' }));
+      if (!incluye) detalle.append(boton('Ver todas las secciones del ramo', () => enfocar(codigo)));
+    }
+    for (const [tipo, nombreTipo] of Object.entries(tipos)) {
+      const lista = secciones.filter(s => s.tipo === tipo);
+      if (lista.length) detalle.append(el('h3', { texto: nombreTipo + ' · ' + tipo }), ...lista.map(opcion));
+    }
+    resultado.push(detalle);
+  }
+  buscar('cantidad').textContent = resultado.length + (resultado.length === 1 ? ' ramo' : ' ramos') + ' · Campus TP2';
+  buscar('lista').replaceChildren(...resultado);
+  if (!resultado.length) buscar('lista').append(el('p', { texto: 'No hay coincidencias. Prueba otro nombre o revisa el filtro de reservas.' }));
+}
+function claseDe(s) { return 'h-bloque h-' + s.tipo; }
+function agenda(informe) {
+  const filas = semana(plan);
+  const caja = buscar('semana');
+  const tabla = el('table', { clase: 'h-tabla', 'aria-label': 'Horario de lunes a viernes' });
+  const encabezado = el('tr', {}, ...['Inicio', ...dias].map(texto => el('th', { texto, scope: 'col' })));
+  tabla.append(el('thead', {}, encabezado));
+  const cuerpo = el('tbody');
+  const movil = el('div', { clase: 'h-movil' });
+  const cols = dias.map(d => el('section', {}, el('h3', { texto: d })));
+  const guias = ['08:00','09:30','11:00','12:30','14:00','15:30','17:00','18:30'];
+  for (const hora of [...new Set([...guias, ...filas.map(f => f.hora)])].sort()) {
+    const tr = el('tr', {}, el('th', { scope: 'row', texto: hora }));
+    const fila = filas.find(f => f.hora === hora);
+    dias.forEach((_, i) => {
+      const td = el('td');
+      for (const {s, fin} of fila?.celdas[i] || []) {
+        const tope = informe.topes.some(t => t.dia === i && [t.s,t.otro].includes(s) && hora < t.fin && fin > t.inicio);
+        const b = el('div', { clase: claseDe(s) + (tope ? ' h-tope' : '') },
+          el('strong', { texto: s.nombre }), el('span', { texto: s.tipo + ' · ' + s.nrc }),
+          el('span', { texto: hora + '–' + fin }), tope ? el('strong', { texto: 'Tope' }) : null);
+        td.append(b);
+        cols[i].append(b.cloneNode(true));
+      }
+      tr.append(td);
+    });
+    cuerpo.append(tr);
+  }
+  tabla.append(cuerpo);
+  movil.append(...cols.filter(col => col.childElementCount > 1));
+  caja.replaceChildren(tabla, movil);
+}
+function pintar() {
+  const informe = revisar(plan);
+  buscar('salto').textContent = plan.length ? 'Ver mi semana · ' + plan.length + ' NRC' : 'Ver mi semana';
+  const estado = buscar('estado');
+  const resumen = buscar('resumen');
+  const lista = buscar('lista');
+  const posicion = lista.scrollTop;
+  catalogo();
+  lista.scrollTop = posicion;
+  estado.replaceChildren();
+  resumen.replaceChildren();
+  if (!plan.length) {
+    estado.append(el('span', { texto: 'Elige una sección para ver todos sus bloques.' }),
+      boton('Ver ejemplo del video', () => actualizar(recuperar(['5942','26552','27529']), true)));
+  } else {
+    if (ejemplo) estado.append(el('strong', { texto: 'Ejemplo del video. ' }), boton('Volver a mi horario', () => actualizar([])));
+    if (informe.avisos.length) {
+      const ul = el('ul', { clase: 'h-alertas' });
+      for (const texto of informe.avisos) ul.append(el('li', { texto }));
+      for (const f of informe.faltan) ul.append(el('li', {}, boton('Ver ' + tipos[f.tipo].toLowerCase() + ' de ' + cursos.get(f.codigo)[0].nombre, () => enfocar(f.codigo))));
+      estado.append(ul);
+    } else estado.append(el('span', { clase: 'h-ok', texto: 'Sin topes en los bloques informados.' }));
+    if (plan.some(s => plan.some(r => r.codigo === s.codigo && r.tipo !== s.tipo))) {
+      estado.append(el('p', { clase: 'h-peq', texto: 'Confirma en la USS que los NRC de cada ramo se puedan inscribir juntos.' }));
+    }
+  }
+  for (const s of plan) {
+    const ir = boton('Cambiar', () => enfocar(s.codigo));
+    const quitar = boton('Quitar', () => actualizar(plan.filter(r => r !== s)));
+    for (const b of [ir, quitar]) b.setAttribute('aria-label', b.textContent + ' NRC ' + s.nrc);
+    resumen.append(el('div', { clase: 'h-resumen' }, el('div', {},
+      el('strong', { texto: s.nombre }), el('div', { texto: tipos[s.tipo] + ' · ' + s.seccion + ' · NRC ' + s.nrc }),
+      ...s.bloques.filter(b => b[0] < 0).map(b => el('small', { texto: bloqueTexto(b) }))), ir, quitar));
+  }
+  buscar('elegidos').textContent = 'Mis NRC' + (plan.length ? ' (' + plan.length + ')' : '');
+  buscar('borrar').hidden = !plan.length;
+  buscar('pdf').disabled = buscar('xlsx').disabled = !plan.length;
+  agenda(informe);
+}
+for (const [n,evento] of [[entrada,'input'],[soloIc,'change']]) n.addEventListener(evento, () => {
+  abierto = '';
+  catalogo();
+  buscar('lista').scrollTop = 0;
+});
+buscar('borrar').onclick = () => { if (ejemplo || confirm('¿Quitar todas las secciones de tu horario?')) actualizar([]); };
+for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato);
+pintar();

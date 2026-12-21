@@ -4,7 +4,7 @@
 const DIA = 24 * 60 * 60 * 1000;
 
 // Lo que un estudiante no se puede perder. Los feriados no cuentan (ya salen en el calendario).
-const CLAVE = /inicio de clases|inscripci[oó]n de asignaturas|toma de ramos|solemne|receso|vacaciones|[uú]ltimo d[ií]a de clases|eliminaci[oó]n de asignaturas|matr[ií]cula|bienvenida/i;
+const CLAVE = /inicio de clases|inscripci[oó]n (?:de asignaturas|regular de Industrial|con beneficio de prioridad)|toma de ramos|solemne|receso|vacaciones|[uú]ltimo d[ií]a de clases|eliminaci[oó]n de asignaturas|matr[ií]cula|bienvenida/i;
 
 /** ¿Es una fecha clave? Recibe un evento con { titulo, tipo }. */
 export function esHito(e) {
@@ -44,18 +44,20 @@ const aaaammdd = (f) => `${f.getFullYear()}${String(f.getMonth() + 1).padStart(2
 
 /**
  * Enlace que abre Google Calendar con el evento listo para guardar (todo el día; el fin de Google es el día siguiente).
- * Si trae hora («18:30»), se guarda de esa hora a una hora más tarde, en la hora de Chile.
+ * Admite rangos como «11:00–11:45» y reserva una hora si solo hay inicio, en hora de Chile.
  */
 export function enlaceGoogleCalendar(e) {
   const finDia = new Date(e.fin || e.inicio);
   finDia.setDate(finDia.getDate() + 1);
   let fechas = `${aaaammdd(e.inicio)}/${aaaammdd(finDia)}`;
-  const hora = String(e.hora ?? '').match(/^(\d{1,2}):(\d{2})$/);
+  const valorHora = String(e.hora ?? '');
+  const apertura = valorHora.startsWith('Desde ');
+  const hora = valorHora.replace(/^Desde /, '').match(/^(\d{1,2}):(\d{2})(?:[–-](\d{1,2}):(\d{2}))?$/);
   if (hora && !e.fin) {
     const h = Number(hora[1]);
     const m = hora[2];
     const dos = (n) => String(n).padStart(2, '0');
-    fechas = `${aaaammdd(e.inicio)}T${dos(h)}${m}00/${aaaammdd(e.inicio)}T${dos(Math.min(h + 1, 23))}${m}00`;
+    fechas = `${aaaammdd(e.inicio)}T${dos(h)}${m}00/${aaaammdd(e.inicio)}T${dos(hora[3] ?? (apertura ? h : Math.min(h + 1, 23)))}${hora[4] ?? m}00`;
   }
   const p = new URLSearchParams({ action: 'TEMPLATE', text: e.titulo, dates: fechas });
   if (hora && !e.fin) p.set('ctz', 'America/Santiago');

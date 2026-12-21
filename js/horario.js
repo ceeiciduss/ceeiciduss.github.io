@@ -13,9 +13,15 @@ export const EQUIVALENCIAS = {
 };
 // Electivo Gestión Personal y Habilidades para la Vida (ELECDGEE01) del plan 2024: se inscribe uno de estos tres.
 export const ELECTIVO_DGEE = ['DGEE 0001', 'DGEE 0002', 'DGEE 0003'];
+// Correo de la jefatura del 21-dic-2026: Electivo I conducente a diplomados (Electivo de Profundización I, 4 SCT).
+// Para el diplomado, los electivos 1, 2 y 3 deben ser de la misma línea.
+export const ELECTIVO_I = ['ICID 1038', 'ICID 1048', 'ICIF 1039', 'ICIF 1042', 'ICIV 1040', 'ICIV 1045', 'ICMI 1042', 'IESA 1010'];
+// Mismo correo: Ciencias Exactas pidió dictarlos en semestre alterno; sus horarios se informan más adelante.
+const ALTERNO = ['calculo diferencial e integral', 'algebra lineal', 'ecuaciones diferenciales', 'electricidad y magnetismo'];
 // Nombres de la malla interactiva que no coinciden letra a letra con la programación.
 const DESDE_MALLA = {
   'gestion personal y habilidades para la vida': ELECTIVO_DGEE,
+  'electivo de profundizacion i': ELECTIVO_I,
   'introduccion a la economia': ['ICID D001'],
   'microeconomia': ['ICID D001'],
   'tecnologias en gestion empresarial': ['ICID C002'],
@@ -36,6 +42,7 @@ export const combinan = (a, b) => a.codigo !== b.codigo || a.tipo === b.tipo || 
   (a.conector.includes(b.liga) && b.conector.includes(a.liga));
 export const pareja = (s, plan) => plan.filter(r => r.codigo === s.codigo && r.tipo !== s.tipo);
 export const normalizarHorario = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+export const enAlterno = nombre => ALTERNO.includes(normalizarHorario(nombre).replace(/[^a-z0-9 ]/g, ''));
 /** Códigos de la programación que corresponden a un ramo de la malla (vacío si no se dicta este semestre). */
 export function codigosDeMalla(nombre) {
   const n = normalizarHorario(nombre).replace(/[^a-z0-9 ]/g, '');

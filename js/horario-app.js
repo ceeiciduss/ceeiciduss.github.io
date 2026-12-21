@@ -1,5 +1,5 @@
 import { iniciarPagina, el } from './comun.js';
-import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja, codigosDeMalla, minutos, finModulo } from './horario.js';
+import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, ELECTIVO_I, enAlterno, combinan, pareja, codigosDeMalla, minutos, finModulo } from './horario.js';
 import { descargarHorario } from './horario-descarga.js';
 import { creditosPlan, textoCreditos } from './horario-creditos.js';
 
@@ -81,7 +81,8 @@ function pintarMalla() {
   }
   const chips = deMalla.ramos.map(nombre => {
     const codigos = codigosDeMalla(nombre);
-    if (!codigos.length) return el('li', { clase: 'h-chip h-chip-no', texto: nombre + ' · no se dicta este semestre' });
+    if (!codigos.length) return el('li', { clase: 'h-chip h-chip-no', texto: nombre +
+      (enAlterno(nombre) ? ' · semestre alterno solicitado, horario por informar' : ' · no se dicta este semestre') });
     const listo = plan.some(s => codigos.includes(s.codigo));
     const b = boton((listo ? '✓ ' : '') + nombre, () => verRamosDe(codigos), 'h-chip' + (listo ? ' h-chip-ok' : ''));
     b.setAttribute('aria-label', nombre + (listo ? ', ya está en tu horario' : ', ver secciones'));
@@ -142,6 +143,8 @@ function catalogo() {
       'Plan 2019: inscríbelo con este código (' + codigo.replace(' ', '') + ').' }));
     if (ELECTIVO_DGEE.includes(codigo)) detalle.append(el('p', { clase: 'h-nota', texto:
       'Electivo Gestión Personal y Habilidades para la Vida (plan 2024): inscribe solo uno de los tres ramos DGEE 0001, 0002 o 0003.' }));
+    if (ELECTIVO_I.includes(codigo)) detalle.append(el('p', { clase: 'h-nota', texto:
+      'Electivo I conducente a diplomado (Electivo de Profundización I, 4 SCT). Para obtener el diplomado, los electivos 1, 2 y 3 deben ser de la misma línea.' }));
     if (grupo.every(s => s.cupo === 'pendiente')) detalle.append(el('p', { clase: 'h-nota', texto:
       'Pendiente de programación: se dicta en este horario, pero todavía no tiene NRC en el sistema.' }));
     if (new Set(grupo.map(s => s.tipo)).size > 1) {

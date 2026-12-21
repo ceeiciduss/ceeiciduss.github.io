@@ -29,7 +29,8 @@ export function creditosPlan(plan, nombreMalla = '') {
   const codigos = [...new Set(plan.map(s => s.codigo))];
   const total = codigos.filter(c => tabla.has(c)).reduce((suma, c) => suma + tabla.get(c), 0);
   const sinDato = codigos.filter(c => !tabla.has(c)).map(c => cursos.get(c)[0].nombre);
-  return { malla: malla.nombre, total, tope: TOPE_SCT, exceso: Math.max(0, total - TOPE_SCT), sinDato };
+  const porCodigo = new Map(codigos.filter(c => tabla.has(c)).map(c => [c, tabla.get(c)]));
+  return { malla: malla.nombre, total, tope: TOPE_SCT, exceso: Math.max(0, total - TOPE_SCT), sinDato, porCodigo };
 }
 
 /** Frases para la pantalla y las descargas. */

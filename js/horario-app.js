@@ -210,12 +210,14 @@ function pintar() {
       estado.append(el('p', { clase: 'h-peq', texto: 'Confirma en la USS que los NRC de cada ramo se puedan inscribir juntos.' }));
     }
   }
+  const sctRamo = creditosPlan(plan, deMalla.malla).porCodigo;
   for (const s of plan) {
     const ir = boton('Cambiar', () => enfocar(s.codigo));
     const quitar = boton('Quitar', () => actualizar(plan.filter(r => r !== s)));
     for (const b of [ir, quitar]) b.setAttribute('aria-label', b.textContent + ' ' + nrcTexto(s));
     resumen.append(el('div', { clase: 'h-resumen' }, el('div', {},
-      el('strong', { texto: s.nombre }), el('div', { texto: s.cupo === 'pendiente' ? tipos[s.tipo] + ' · ' + s.seccion : tipos[s.tipo] + ' · ' + s.seccion + ' · ' + nrcTexto(s) }),
+      el('strong', { texto: s.nombre }), el('div', { texto: (s.cupo === 'pendiente' ? tipos[s.tipo] + ' · ' + s.seccion : tipos[s.tipo] + ' · ' + s.seccion + ' · ' + nrcTexto(s)) +
+        (plan.find(r => r.codigo === s.codigo) === s ? ' · ' + (sctRamo.has(s.codigo) ? sctRamo.get(s.codigo) + ' SCT' : 'SCT por confirmar') : '') }),
       el('small', { texto: profe(s) }),
       ...s.bloques.filter(b => b[0] < 0).map(b => el('small', { texto: bloqueTexto(b) }))), ir, quitar));
   }
@@ -231,5 +233,5 @@ for (const [n,evento] of [[entrada,'input'],[soloIc,'change']]) n.addEventListen
   buscar('lista').scrollTop = 0;
 });
 buscar('borrar').onclick = () => { if (ejemplo || confirm('¿Quitar todas las secciones de tu horario?')) actualizar([]); };
-for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato, textoCreditos(creditosPlan(plan, deMalla.malla)));
+for (const formato of ['pdf','xlsx']) buscar(formato).onclick = () => descargarHorario(plan, formato, creditosPlan(plan, deMalla.malla));
 pintar();

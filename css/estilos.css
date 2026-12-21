@@ -1054,6 +1054,11 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .h-tabla th:first-child { width:4.3rem; }
 .h-tabla tbody th { color:var(--tinta-suave); background:var(--fondo); font-size:.94rem; }
 .h-tabla tr:nth-child(even) td { background:#f8fafc; }
+.h-tabla tbody th span, .h-tabla tbody th small { display:block; line-height:1.15; }
+.h-tabla tbody th small { font-size:.75rem; font-weight:500; }
+.h-tabla tr.h-pausa th, .h-tabla tr.h-pausa td { height:auto; padding:.05rem; font-size:.7rem; font-weight:500; color:var(--tinta-suave);
+  background:repeating-linear-gradient(135deg, var(--fondo) 0 6px, var(--superficie-2) 6px 12px); letter-spacing:.02em; }
+.h-bloque .h-profe { font-style:italic; }
 .h-bloque { text-align:left; padding:.52rem .4rem; border-left:4px solid var(--marino); background:#deedff; border-radius:4px; font-size:.92rem; line-height:1.32; overflow-wrap:anywhere; }
 .h-bloque>* { display:block; }
 .h-bloque+.h-bloque { margin-top:.25rem; }

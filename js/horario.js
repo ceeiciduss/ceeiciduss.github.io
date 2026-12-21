@@ -44,7 +44,11 @@ export function codigosDeMalla(nombre) {
   return [...cursos].filter(([codigo, g]) => [g[0].nombre, ...(EQUIVALENCIAS[codigo] || [])]
     .some(x => normalizarHorario(x).replace(/[^a-z0-9 ]/g, '') === n)).map(([codigo]) => codigo);
 }
-export const bloqueTexto =([d, a, b]) => (dias[d] || 'Día por confirmar') + ' ' + a + '–' + b;
+// Los módulos USS duran 80 minutos y entre uno y otro hay 10 minutos de pausa (08:00–09:20, 09:30–10:50, …).
+export const minutos = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+export const reloj = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+export const finModulo = h => reloj(minutos(h) + 80);
+export const bloqueTexto = ([d, a, b]) => (dias[d] || 'Día por confirmar') + ' ' + a + '–' + b;
 
 export function agregar(plan, nrc) {
   const s = porNrc.get(nrc);

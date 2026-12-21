@@ -1,5 +1,5 @@
 import { iniciarPagina, el } from './comun.js';
-import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja, codigosDeMalla } from './horario.js';
+import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja, codigosDeMalla, minutos, finModulo } from './horario.js';
 import { descargarHorario } from './horario-descarga.js';
 
 iniciarPagina();
@@ -140,14 +140,22 @@ function agenda(informe) {
   const caja = buscar('semana');
   const vistos = dias.slice(0, diasVisibles(plan));
   const tabla = el('table', { clase: 'h-tabla', 'aria-label': 'Horario de lunes a ' + vistos.at(-1).toLowerCase() });
-  const encabezado = el('tr', {}, ...['Inicio', ...vistos].map(texto => el('th', { texto, scope: 'col' })));
+  const encabezado = el('tr', {}, ...['Módulo', ...vistos].map(texto => el('th', { texto, scope: 'col' })));
   tabla.append(el('thead', {}, encabezado));
   const cuerpo = el('tbody');
   const movil = el('div', { clase: 'h-movil' });
   const cols = dias.map(d => el('section', {}, el('h3', { texto: d })));
   const guias = ['08:00','09:30','11:00','12:30','14:00','15:30','17:00','18:30'];
+  let anterior = null;
   for (const hora of [...new Set([...guias, ...filas.map(f => f.hora)])].sort()) {
-    const tr = el('tr', {}, el('th', { scope: 'row', texto: hora }));
+    // Entre dos módulos seguidos queda la pausa de 10 minutos.
+    if (anterior && minutos(hora) - minutos(anterior) === 90) {
+      cuerpo.append(el('tr', { clase: 'h-pausa', 'aria-hidden': 'true' },
+        el('th', { texto: finModulo(anterior) + '–' + hora }), el('td', { colspan: vistos.length, texto: 'Pausa de 10 min' })));
+    }
+    anterior = hora;
+    const tr = el('tr', {}, el('th', { scope: 'row', 'aria-label': 'De ' + hora + ' a ' + finModulo(hora) },
+      el('span', { texto: hora }), el('small', { texto: 'a ' + finModulo(hora) })));
     const fila = filas.find(f => f.hora === hora);
     vistos.forEach((_, i) => {
       const td = el('td');
@@ -155,7 +163,8 @@ function agenda(informe) {
         const tope = informe.topes.some(t => t.dia === i && [t.s,t.otro].includes(s) && hora < t.fin && fin > t.inicio);
         const b = el('div', { clase: claseDe(s) + (tope ? ' h-tope' : '') },
           el('strong', { texto: s.nombre }), el('span', { texto: s.cupo === 'pendiente' ? 'Sin NRC aún' : s.tipo + ' · ' + s.nrc }),
-          el('span', { texto: hora + '–' + fin }), tope ? el('strong', { texto: 'Tope' }) : null);
+          el('span', { texto: hora + '–' + fin }), s.docentes.length ? el('span', { clase: 'h-profe', texto: s.docentes.join(', ') }) : null,
+          tope ? el('strong', { texto: 'Tope' }) : null);
         td.append(b);
         cols[i].append(b.cloneNode(true));
       }

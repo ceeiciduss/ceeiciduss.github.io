@@ -1,23 +1,24 @@
 // Exportación local. El mismo modelo alimenta la grilla, las dos hojas y el PDF.
-import { dias, semana, tipos, revisar, bloqueTexto, reserva } from './horario.js';
+import { dias, semana, tipos, revisar, bloqueTexto, reserva, nrcTexto, diasVisibles } from './horario.js';
 
 const tituloHorario = 'Mi horario  |  Industrial USS Concepción  |  202710';
 const advertencia = 'Proyección del 1.er semestre de 2027. Confirma horarios, cupos y combinaciones de NRC en la USS.';
 const fecha = 'Inscripción regular ICID · 22 dic 2026 · 11:00 a 11:45';
-const etiqueta = s => s.nombre + '\n' + s.tipo + ' · NRC ' + s.nrc;
+const etiqueta = s => s.nombre + '\n' + s.tipo + ' · ' + nrcTexto(s);
 function tablas(plan) {
   const {avisos} = revisar(plan);
   return {
-    grilla: semana(plan).map(f => [f.hora, ...f.celdas.map(celda =>
+    dias: dias.slice(0, diasVisibles(plan)),
+    grilla: semana(plan).map(f => [f.hora, ...f.celdas.slice(0, diasVisibles(plan)).map(celda =>
       celda.map(({s,fin}) => etiqueta(s) + '\nHasta ' + fin).join('\n'))]),
-    lista: plan.map(s => [s.nombre, tipos[s.tipo], s.seccion, s.nrc, s.bloques.map(bloqueTexto).join('\n'), reserva(s)]),
+    lista: plan.map(s => [s.nombre, tipos[s.tipo], s.seccion, s.cupo === 'pendiente' ? 'Por publicar' : s.nrc, s.bloques.map(bloqueTexto).join('\n'), reserva(s)]),
     avisos
   };
 }
 
 // PDF con texto seleccionable en Windows-1252 y paginación por fila completa.
 export function pdfHorario(plan) {
-  const {grilla, lista, avisos} = tablas(plan);
+  const {grilla, lista, avisos, dias: vistos} = tablas(plan);
   const objetos = ['', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
   const paginas = [];
@@ -73,12 +74,12 @@ export function pdfHorario(plan) {
     y += h;
   }
   iniciar();
-  let cabecera = ['Inicio', ...dias];
-  const anchos = [57,147,147,147,147,147];
+  let cabecera = ['Inicio', ...vistos];
+  const anchos = [57, ...vistos.map(() => vistos.length > 5 ? 122 : 147)];
   fila(cabecera,anchos,true);
   for (const bloque of grilla) fila(bloque,anchos);
   y += 16;
-  cabecera = ['Asignatura','Componente','Sección','NRC','Bloques','Reserva'];
+  cabecera = ['Asignatura','Componente','Sección','NRC','Bloques','Cupos'];
   const columnas = [192,97,61,66,212,164];
   // Si la lista completa cabe en la página siguiente, evita partirla entre dos páginas.
   const altoLista = [cabecera,...lista].reduce((alto,f) => alto + altura(distribuir(f,columnas)),0);
@@ -149,7 +150,7 @@ function hoja(filas, anchos) {
   return xml+'</sheetData><pageSetup orientation="landscape" fitToWidth="1"/></worksheet>';
 }
 export function excelHorario(plan) {
-  const {grilla,lista,avisos} = tablas(plan);
+  const {grilla, lista, avisos, dias: vistos} = tablas(plan);
   const archivos = {};
   const hojas = ['Semana','Mis NRC','Avisos'];
   const elementos = ['workbook','styles',...hojas.map((_,i) => 'worksheets/sheet'+(i+1))];
@@ -165,8 +166,8 @@ export function excelHorario(plan) {
     '</fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">'+
     [0,2,3,4].map(n => '<xf numFmtId="0" fontId="'+(n===2?1:0)+'" fillId="'+n+'" borderId="0" xfId="0" applyAlignment="1" applyFill="1" applyFont="1"><alignment vertical="center" horizontal="center" wrapText="1"/></xf>').join('')+
     '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
-  archivos['xl/worksheets/sheet1.xml']=hoja([['Inicio',...dias],...grilla],[12,34,34,34,34,34]);
-  archivos['xl/worksheets/sheet2.xml']=hoja([['Ramo','Componente','Sección','NRC','Bloques','Reserva'],...lista],[39,20,14,13,37,38]);
+  archivos['xl/worksheets/sheet1.xml']=hoja([['Inicio',...vistos],...grilla],[12,...vistos.map(() => 34)]);
+  archivos['xl/worksheets/sheet2.xml']=hoja([['Ramo','Componente','Sección','NRC','Bloques','Cupos'],...lista],[39,20,14,13,37,38]);
   archivos['xl/worksheets/sheet3.xml']=hoja([[tituloHorario],[fecha],[advertencia],...avisos.map(a => [a])],[110]);
   return paquete(archivos);
 }

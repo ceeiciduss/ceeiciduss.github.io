@@ -1,5 +1,5 @@
 import { iniciarPagina, el } from './comun.js';
-import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario } from './horario.js';
+import { cursos, dias, tipos, clave, permitida, bloqueTexto, agregar, choques, recuperar, revisar, semana, reserva, normalizarHorario, nrcTexto, diasVisibles, EQUIVALENCIAS, ELECTIVO_DGEE, combinan, pareja } from './horario.js';
 import { descargarHorario } from './horario-descarga.js';
 
 iniciarPagina();
@@ -47,11 +47,14 @@ function opcion(s) {
   b.id = 'nrc-' + s.nrc;
   b.setAttribute('aria-label', texto + ' · ' + s.nombre + ' · NRC ' + s.nrc);
   b.disabled = !permitida(s);
-  if (b.disabled) b.textContent = 'Otra carrera';
+  if (b.disabled) b.textContent = 'Período especial';
   return el('div', { clase: 'h-opcion' + (elegida === s ? ' h-seleccion' : '') },
-    el('div', { clase: 'h-fila' }, el('strong', { texto: 'NRC ' + s.nrc + ' · ' + s.seccion }), b),
+    el('div', { clase: 'h-fila' }, el('strong', { texto: s.cupo === 'pendiente' ? s.seccion : 'NRC ' + s.nrc + ' · ' + s.seccion }), b),
     ...s.bloques.map(bloque => el('div', { texto: bloqueTexto(bloque) })),
     el('small', { texto: reserva(s) }),
+    ...pareja(s, plan).map(r => combinan(s, r)
+      ? el('small', { clase: 'h-verde', texto: 'Se combina con tu NRC ' + r.nrc })
+      : el('strong', { clase: 'h-rojo', texto: 'No va con tu NRC ' + r.nrc + ' (' + tipos[r.tipo].toLowerCase() + ')' })),
     cruces.length && permitida(s) ? el('strong', { clase: 'h-rojo', texto: 'Tope con ' + [...new Set(cruces.map(x => x.otro.nombre))].join(', ') }) : null);
 }
 function catalogo() {
@@ -59,7 +62,9 @@ function catalogo() {
   const resultado = [];
   for (const [codigo, grupo] of cursos) {
     const nombre = grupo[0].nombre;
-    const incluye = normalizarHorario(nombre + ' ' + codigo).includes(q) || normalizarHorario(codigo.replace(' ', '')).includes(q);
+    const antiguos = EQUIVALENCIAS[codigo] || [];
+    const porAntiguo = Boolean(q) && antiguos.some(a => normalizarHorario(a).includes(q)) && !normalizarHorario(nombre).includes(q);
+    const incluye = porAntiguo || normalizarHorario(nombre + ' ' + codigo).includes(q) || normalizarHorario(codigo.replace(' ', '')).includes(q);
     const secciones = grupo.filter(s => (!soloIc.checked || permitida(s)) && (incluye || s.nrc.includes(q)));
     if (!secciones.length) continue;
     const cuantos = plan.filter(s => s.codigo === codigo).length;
@@ -69,6 +74,12 @@ function catalogo() {
     detalle.addEventListener('toggle', () => {
       if (detalle.isConnected && detalle.open) abierto = codigo;
     });
+    if (antiguos.length) detalle.append(el('p', { clase: 'h-nota', texto: (porAntiguo ? 'Equivale a «' + antiguos[0] + '» del plan 2019. ' : '') +
+      'Plan 2019: inscríbelo con este código (' + codigo.replace(' ', '') + ').' }));
+    if (ELECTIVO_DGEE.includes(codigo)) detalle.append(el('p', { clase: 'h-nota', texto:
+      'Electivo Gestión Personal y Habilidades para la Vida (plan 2024): inscribe solo uno de los tres ramos DGEE 0001, 0002 o 0003.' }));
+    if (grupo.every(s => s.cupo === 'pendiente')) detalle.append(el('p', { clase: 'h-nota', texto:
+      'Pendiente de programación: se dicta en este horario, pero todavía no tiene NRC en el sistema.' }));
     if (new Set(grupo.map(s => s.tipo)).size > 1) {
       detalle.append(el('p', { clase: 'h-nota', texto: 'Revisa si debes tomar ambos componentes y qué secciones van juntas.' }));
       if (!incluye) detalle.append(boton('Ver todas las secciones del ramo', () => enfocar(codigo)));
@@ -81,14 +92,15 @@ function catalogo() {
   }
   buscar('cantidad').textContent = resultado.length + (resultado.length === 1 ? ' ramo' : ' ramos') + ' · Campus TP2';
   buscar('lista').replaceChildren(...resultado);
-  if (!resultado.length) buscar('lista').append(el('p', { texto: 'No hay coincidencias. Prueba otro nombre o revisa el filtro de reservas.' }));
+  if (!resultado.length) buscar('lista').append(el('p', { texto: 'No hay coincidencias. Prueba otro nombre o revisa el filtro de cupos.' }));
 }
 function claseDe(s) { return 'h-bloque h-' + s.tipo; }
 function agenda(informe) {
   const filas = semana(plan);
   const caja = buscar('semana');
-  const tabla = el('table', { clase: 'h-tabla', 'aria-label': 'Horario de lunes a viernes' });
-  const encabezado = el('tr', {}, ...['Inicio', ...dias].map(texto => el('th', { texto, scope: 'col' })));
+  const vistos = dias.slice(0, diasVisibles(plan));
+  const tabla = el('table', { clase: 'h-tabla', 'aria-label': 'Horario de lunes a ' + vistos.at(-1).toLowerCase() });
+  const encabezado = el('tr', {}, ...['Inicio', ...vistos].map(texto => el('th', { texto, scope: 'col' })));
   tabla.append(el('thead', {}, encabezado));
   const cuerpo = el('tbody');
   const movil = el('div', { clase: 'h-movil' });
@@ -97,12 +109,12 @@ function agenda(informe) {
   for (const hora of [...new Set([...guias, ...filas.map(f => f.hora)])].sort()) {
     const tr = el('tr', {}, el('th', { scope: 'row', texto: hora }));
     const fila = filas.find(f => f.hora === hora);
-    dias.forEach((_, i) => {
+    vistos.forEach((_, i) => {
       const td = el('td');
       for (const {s, fin} of fila?.celdas[i] || []) {
         const tope = informe.topes.some(t => t.dia === i && [t.s,t.otro].includes(s) && hora < t.fin && fin > t.inicio);
         const b = el('div', { clase: claseDe(s) + (tope ? ' h-tope' : '') },
-          el('strong', { texto: s.nombre }), el('span', { texto: s.tipo + ' · ' + s.nrc }),
+          el('strong', { texto: s.nombre }), el('span', { texto: s.cupo === 'pendiente' ? 'Sin NRC aún' : s.tipo + ' · ' + s.nrc }),
           el('span', { texto: hora + '–' + fin }), tope ? el('strong', { texto: 'Tope' }) : null);
         td.append(b);
         cols[i].append(b.cloneNode(true));
@@ -144,9 +156,9 @@ function pintar() {
   for (const s of plan) {
     const ir = boton('Cambiar', () => enfocar(s.codigo));
     const quitar = boton('Quitar', () => actualizar(plan.filter(r => r !== s)));
-    for (const b of [ir, quitar]) b.setAttribute('aria-label', b.textContent + ' NRC ' + s.nrc);
+    for (const b of [ir, quitar]) b.setAttribute('aria-label', b.textContent + ' ' + nrcTexto(s));
     resumen.append(el('div', { clase: 'h-resumen' }, el('div', {},
-      el('strong', { texto: s.nombre }), el('div', { texto: tipos[s.tipo] + ' · ' + s.seccion + ' · NRC ' + s.nrc }),
+      el('strong', { texto: s.nombre }), el('div', { texto: s.cupo === 'pendiente' ? tipos[s.tipo] + ' · ' + s.seccion : tipos[s.tipo] + ' · ' + s.seccion + ' · ' + nrcTexto(s) }),
       ...s.bloques.filter(b => b[0] < 0).map(b => el('small', { texto: bloqueTexto(b) }))), ir, quitar));
   }
   buscar('elegidos').textContent = 'Mis NRC' + (plan.length ? ' (' + plan.length + ')' : '');

@@ -1035,6 +1035,7 @@ progress::-moz-progress-bar { background: var(--tinta); border-radius: 5px; }
 .h-seleccion .h-elegir { background:var(--acento); }
 .h-rojo { display:block; color:var(--error); }
 .h-ok { color:var(--cumplida); font-weight:600; }
+.h-verde, .h-opcion small.h-verde { display:block; color:var(--cumplida); }
 #h-estado { padding:.65rem 0; line-height:1.35; }
 #h-estado:has(.h-alertas) { display:block; }
 .h-alertas { background:#fff1da; color:#663507; padding:.7rem 1rem .7rem 2rem; border-left:4px solid #bf6c11; margin:.45rem 0; }
